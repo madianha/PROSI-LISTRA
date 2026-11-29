@@ -220,26 +220,21 @@ export default function AnggotaModal(props) {
                 </div>
               </div>
 
+              {/* alumni tanpa NPM mendapat NPM buatan, tanpa email mendapat <NPM>@student.unpar.ac.id (backend) */}
+              <Show when={props.formData?.peran === "Alumni"}>
+                <p class="text-xs text-[#685856]">Alumni boleh tanpa NPM dan email; sistem yang mengisinya.</p>
+              </Show>
+
               {/* Baris 3: Peran & Jabatan */}
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label class="mb-1 block text-xs font-semibold text-[#302929]">Peran</label>
                   <select
                     value={props.formData?.peran || ""}
-                    disabled={props.editingId && props.formData?.peran === "Admin"}
                     onChange={(e) => props.setFormData("peran", e.currentTarget.value)}
-                    class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs text-[#302929] shadow-2xs focus:border-[#4a0e17] focus:ring-1 focus:ring-[#4a0e17] focus:outline-none disabled:bg-stone-100 disabled:cursor-not-allowed"
+                    class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs text-[#302929] shadow-2xs focus:border-[#4a0e17] focus:ring-1 focus:ring-[#4a0e17] focus:outline-none"
                   >
-                    <Show
-                      when={props.editingId && props.formData?.peran === "Admin"}
-                      fallback={
-                        <For each={(props.peranOptions || []).filter((p) => p !== "Admin")}>
-                          {(p) => <option value={p}>{p}</option>}
-                        </For>
-                      }
-                    >
-                      <option value="Admin">Admin</option>
-                    </Show>
+                    <For each={props.peranOptions || []}>{(p) => <option value={p}>{p}</option>}</For>
                   </select>
                 </div>
                 <div>

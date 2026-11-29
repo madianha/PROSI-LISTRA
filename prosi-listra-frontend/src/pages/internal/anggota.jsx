@@ -21,9 +21,10 @@ import {
   toggleStatusAktif,
   updateAnggota,
 } from "../../api/anggota";
-import { extractUnparEmail, normalizeYear } from "../../utils/anggota";
+import { extractUnparEmail, normalizeYear, pesanTambahMassal } from "../../utils/anggota";
 
-const PERAN_OPTIONS = ["Admin", "Kepengurusan", "Pelatih", "Anggota", "Alumni"];
+// akun Admin tidak tampil di daftar anggota (lihat backend), jadi tidak ada filter / pilihan Admin
+const PERAN_OPTIONS = ["Kepengurusan", "Pelatih", "Anggota", "Alumni"];
 
 const INITIAL_FORM = {
   nama: "",
@@ -449,9 +450,9 @@ export default function InternalAnggota() {
       <Show when={bulkTerbuka()}>
         <BulkAnggotaModal
           onTutup={() => setBulkTerbuka(false)}
-          onSelesai={(jumlah) => {
+          onSelesai={(hasil) => {
             setBulkTerbuka(false);
-            setPesanBerhasil(`${jumlah} anggota ditambahkan. Kata sandi awal mereka: password123.`);
+            setPesanBerhasil(pesanTambahMassal(hasil));
             refetchAnggota();
           }}
         />

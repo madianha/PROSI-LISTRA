@@ -72,3 +72,18 @@ export const barisBaru = () => Object.fromEntries(KOLOM_BULK.map((k) => [k.kunci
 
 /** Isi template .csv untuk diunduh lalu diisi di spreadsheet. */
 export const TEMPLATE_CSV = `${KOLOM_BULK.map((k) => k.kunci).join(",")}\nContoh Nama,nama@student.unpar.ac.id,6182301001,2023,Anggota,Anggota,Ya,Tidak,Ya\n`;
+
+/**
+ * Peta per sel berkunci "baris:kolom" setelah baris `i` dihapus: kunci baris `i` dibuang,
+ * baris di bawahnya naik satu nomor.
+ */
+export function hapusBarisDariKunci(peta, i) {
+  const hasil = {};
+  for (const [kunci, isi] of Object.entries(peta)) {
+    const [baris, kolom] = kunci.split(":");
+    const j = Number(baris);
+    if (j === i) continue;
+    hasil[`${j > i ? j - 1 : j}:${kolom}`] = isi;
+  }
+  return hasil;
+}

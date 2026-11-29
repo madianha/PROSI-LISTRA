@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from "@solidjs/testing-library";
+import { createEvent, fireEvent, screen, waitFor, within } from "@solidjs/testing-library";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderRoute } from "../../test/renderRoute";
 
@@ -8,11 +8,13 @@ vi.mock("../../api/anggota", () => ({
   createAnggota: vi.fn(),
   updateAnggota: vi.fn(),
   toggleStatusAktif: vi.fn(),
+  createAnggotaBulk: vi.fn(),
 }));
 
 import InternalAnggota from "./anggota";
 import {
   createAnggota,
+  createAnggotaBulk,
   getSpesialisasiList,
   listAnggota,
   toggleStatusAktif,
@@ -61,6 +63,53 @@ const loginSebagai = (peran) =>
 const CATATAN_SANDI = "Kata sandi awal: password123. Anggota bisa menggantinya di Profil.";
 
 describe("Internal Anggota Management", () => {
+  it("filter Peran tidak punya opsi Admin", async () => {
+    listAnggota.mockResolvedValue(mockAnggotaList);
+    renderHalaman();
+    expect(await screen.findByText("Budi Santoso")).toBeTruthy();
+
+    const filter = screen.getByDisplayValue("Semua Peran");
+    expect(Array.from(filter.querySelectorAll("option")).map((o) => o.value)).toEqual([
+      "Semua",
+      "Kepengurusan",
+      "Pelatih",
+      "Anggota",
+      "Alumni",
+    ]);
+  });
+
+  it("form Tambah Anggota menampilkan keterangan saat peran Alumni", async () => {
+    listAnggota.mockResolvedValue(mockAnggotaList);
+    renderHalaman();
+    expect(await screen.findByText("Budi Santoso")).toBeTruthy();
+    fireEvent.click(screen.getByText("Tambah Anggota"));
+    const dialog = await screen.findByRole("dialog");
+    const peran = dialog.querySelector("select");
+    const KETERANGAN = "Alumni boleh tanpa NPM dan email; sistem yang mengisinya.";
+
+    fireEvent.change(peran, { target: { value: "Alumni" } });
+    expect(within(dialog).getByText(KETERANGAN)).toBeTruthy();
+
+    fireEvent.change(peran, { target: { value: "Anggota" } });
+    expect(within(dialog).queryByText(KETERANGAN)).toBeNull();
+  });
+
+  it("Tambah Massal berhasil: pesan menyebut NPM buatan untuk alumni", async () => {
+    listAnggota.mockResolvedValue(mockAnggotaList);
+    createAnggotaBulk.mockResolvedValue({ message: "1 anggota ditambahkan.", jumlah: 1, npm_dibuat: ["0000000000"] });
+    renderHalaman();
+    expect(await screen.findByText("Budi Santoso")).toBeTruthy();
+
+    fireEvent.click(screen.getByText("Tambah Massal"));
+    const sel = await screen.findByLabelText("Nama baris 1");
+    fireEvent(sel, createEvent.paste(sel, { clipboardData: { getData: () => "Nama\tPeran\nMaya\tAlumni" } }));
+    fireEvent.click(screen.getByRole("button", { name: "Simpan 1 anggota" }));
+
+    expect(
+      await screen.findByText("1 anggota ditambahkan. 1 alumni dibuatkan NPM 0000000000. Kata sandi awal mereka: password123."),
+    ).toBeTruthy();
+  });
+
   it("merender daftar anggota dari API saat inisialisasi", async () => {
     listAnggota.mockResolvedValue(mockAnggotaList);
     renderHalaman();

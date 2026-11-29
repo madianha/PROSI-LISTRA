@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cocokkanHeader, pecahTeks } from "./tabelTempel";
+import { cocokkanHeader, hapusBarisDariKunci, pecahTeks } from "./tabelTempel";
 
 describe("pecahTeks", () => {
   it("salinan dari Google Sheets / Excel (dipisah tab)", () => {
@@ -34,5 +34,12 @@ describe("cocokkanHeader", () => {
 
   it("baris data biasa bukan header", () => {
     expect(cocokkanHeader(["Sari", "sari@x.id", "6182301001"])).toBeNull();
+  });
+});
+
+describe("hapusBarisDariKunci", () => {
+  it("membuang tanda baris yang dihapus dan menggeser nomor baris di bawahnya", () => {
+    const tanda = { "0:email": "a", "1:npm": "b", "2:email": "c", "12:npm": "d" };
+    expect(hapusBarisDariKunci(tanda, 1)).toEqual({ "0:email": "a", "1:email": "c", "11:npm": "d" });
   });
 });
