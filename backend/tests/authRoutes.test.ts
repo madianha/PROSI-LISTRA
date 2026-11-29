@@ -39,6 +39,18 @@ describe("Auth self-service", () => {
       expect(vi.mocked(pool.query).mock.calls[0][0]).not.toContain("password_hash");
     });
 
+    it("GET /api/auth/me untuk Admin tetap ditemukan", async () => {
+      const adminToken = signJwt({ id_anggota: 1, email: "admin@unpar.ac.id", peran: "admin" }, "listra_dev_secret");
+      vi.mocked(pool.query).mockResolvedValueOnce({
+        rows: [{ id_anggota: 1, nama: "Admin", email: "admin@unpar.ac.id", peran: "admin", is_aktif: true, spesialisasi: [] }],
+      } as any);
+      const res = await request(app).get("/api/auth/me").set({ Authorization: `Bearer ${adminToken}` });
+      expect(res.status).toBe(200);
+      expect(res.body).toMatchObject({ id_anggota: 1, peran: "Admin" });
+      // daftar anggota menyembunyikan Admin, tapi Admin sendiri tetap bisa membuka panel internal
+      expect(vi.mocked(pool.query).mock.calls[0][0]).not.toContain("peran <> 'admin'");
+    });
+
     it("menolak akun nonaktif dengan 401", async () => {
       vi.mocked(pool.query).mockResolvedValueOnce({
         rows: [{ id_anggota: 7, nama: "Budi", email: "a@student.unpar.ac.id", peran: "anggota", is_aktif: false, spesialisasi: [] }],

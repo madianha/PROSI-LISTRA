@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import * as anggotaRepo from "../repositories/anggotaRepository";
+import { rapikanNpmEmail } from "../validation/anggotaNpmEmail";
 
 const TIDAK_DITEMUKAN = { message: "Anggota tidak ditemukan." };
 const ERROR_SERVER = { message: "Terjadi kesalahan pada server." };
@@ -88,20 +89,26 @@ function validateAnggotaPayload(
     return { ok: false, message: "Nama wajib diisi." };
   }
 
+  const peran = normalizePeranToDb(body.peran);
+  if (!peran) {
+    return { ok: false, message: "Peran tidak valid." };
+  }
+
+  // email wajib, kecuali Alumni: alumni tanpa email mendapat <NPM>@student.unpar.ac.id
   const emailRaw = typeof body.email === "string" ? body.email.trim() : "";
-  if (isCreate && !emailRaw) {
+  if (!emailRaw && peran !== "alumni") {
     return { ok: false, message: "Email wajib diisi." };
   }
   if (emailRaw && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRaw)) {
     return { ok: false, message: "Format email tidak valid." };
   }
-  const email = emailRaw || null;
 
-  const npm = typeof body.npm === "string" && body.npm.trim() !== "" ? body.npm.trim() : null;
-  const peran = normalizePeranToDb(body.peran);
-  if (!peran) {
-    return { ok: false, message: "Peran tidak valid." };
+  const npmRaw = typeof body.npm === "string" && body.npm.trim() !== "" ? body.npm.trim() : null;
+  if (npmRaw && !/^[0-9]{6,12}$/.test(npmRaw)) {
+    return { ok: false, message: "NPM harus 6-12 angka." };
   }
+  // Ubah (isCreate false) tidak mengoreksi email supaya email login anggota lama tidak berubah diam-diam
+  const { npm, email } = rapikanNpmEmail({ peran, npm: npmRaw, email: emailRaw || null }, { koreksi: isCreate });
   const jabatan = typeof body.jabatan === "string" && body.jabatan.trim() !== "" ? body.jabatan.trim() : null;
 
   let is_penari = false;
@@ -197,14 +204,13 @@ export async function updateAnggota(req: Request, res: Response): Promise<void> 
     return;
   }
 
+  if (validation.data.peran === "admin") {
+    res.status(400).json({ message: "Peran Admin hanya dapat ditambahkan langsung melalui database." });
+    return;
+  }
+
   try {
-    if (validation.data.peran === "admin") {
-      const existing = await anggotaRepo.getAnggotaById(id);
-      if (existing && existing.peran !== "Admin") {
-        res.status(400).json({ message: "Peran Admin hanya dapat ditambahkan langsung melalui database." });
-        return;
-      }
-    }
+    // akun Admin sendiri tidak bisa diubah lewat sini: repository menjawab null → 404
     const updated = await anggotaRepo.updateAnggota(id, validation.data);
     if (!updated) {
       res.status(404).json(TIDAK_DITEMUKAN);
@@ -286,9 +292,13 @@ export function validasiBarisBulk(row: any, baris: number): { data: anggotaRepo.
   if (!nama) catat("nama", "Nama wajib diisi.");
   else if (nama.length > 100) catat("nama", "Nama maksimal 100 karakter.");
 
+  const peranTeks = teksBulk(row?.peran);
+  const peran = peranTeks ? PERAN_TO_DB[peranTeks.toLowerCase()] ?? null : null;
+
+  // email wajib, kecuali Alumni: alumni tanpa email mendapat <NPM>@student.unpar.ac.id
   const email = teksBulk(row?.email);
-  if (!email) catat("email", "Email wajib diisi.");
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255) catat("email", "Format email tidak valid.");
+  if (!email && peran !== "alumni") catat("email", "Email wajib diisi.");
+  else if (email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255)) catat("email", "Format email tidak valid.");
 
   const npm = teksBulk(row?.npm);
   if (npm && !/^[0-9]{6,12}$/.test(npm)) catat("npm", "NPM harus 6-12 angka.");
@@ -299,8 +309,6 @@ export function validasiBarisBulk(row: any, baris: number): { data: anggotaRepo.
   const jabatan = teksBulk(row?.jabatan);
   if (jabatan.length > 50) catat("jabatan", "Jabatan maksimal 50 karakter.");
 
-  const peranTeks = teksBulk(row?.peran);
-  const peran = peranTeks ? PERAN_TO_DB[peranTeks.toLowerCase()] ?? null : null;
   if (!peranTeks) catat("peran", "Peran wajib diisi.");
   else if (!peran) catat("peran", "Peran tidak dikenal (Kepengurusan, Humas, Pelatih, Anggota, Alumni).");
   else if (peran === "admin") catat("peran", "Peran Admin hanya dapat ditambahkan langsung melalui database.");
@@ -313,11 +321,12 @@ export function validasiBarisBulk(row: any, baris: number): { data: anggotaRepo.
   if (is_aktif === null) catat("is_aktif", "Isi Ya atau Tidak.");
 
   if (salah.length > 0) return { data: null, salah };
+  const rapi = rapikanNpmEmail({ peran: peran as string, npm: npm || null, email: email || null }, { koreksi: true });
   return {
     data: {
       nama,
-      email,
-      npm: npm || null,
+      email: rapi.email,
+      npm: rapi.npm,
       angkatan_unpar: angkatanTeks ? Number(angkatanTeks) : null,
       jabatan: jabatan || null,
       peran: peran as string,
@@ -357,9 +366,11 @@ export async function createAnggotaBulk(req: Request, res: Response): Promise<vo
   const pertamaEmail = new Map<string, number>();
   const pertamaNpm = new Map<string, number>();
   for (const d of data as any[]) {
-    const e = String(d.email).toLowerCase();
-    if (pertamaEmail.has(e)) kesalahan.push({ baris: d.baris, kolom: "email", pesan: `Email sama dengan baris ${pertamaEmail.get(e)}.` });
-    else pertamaEmail.set(e, d.baris);
+    if (d.email) {
+      const e = String(d.email).toLowerCase();
+      if (pertamaEmail.has(e)) kesalahan.push({ baris: d.baris, kolom: "email", pesan: `Email sama dengan baris ${pertamaEmail.get(e)}.` });
+      else pertamaEmail.set(e, d.baris);
+    }
     if (d.npm) {
       if (pertamaNpm.has(d.npm)) kesalahan.push({ baris: d.baris, kolom: "npm", pesan: `NPM sama dengan baris ${pertamaNpm.get(d.npm)}.` });
       else pertamaNpm.set(d.npm, d.baris);
@@ -369,11 +380,11 @@ export async function createAnggotaBulk(req: Request, res: Response): Promise<vo
   try {
     if (data.length > 0) {
       const terdaftar = await anggotaRepo.cariTerdaftar(
-        data.map((d) => String(d.email)),
+        data.map((d) => d.email).filter((e): e is string => Boolean(e)),
         data.map((d) => d.npm).filter((n): n is string => Boolean(n))
       );
       for (const d of data as any[]) {
-        if (terdaftar.emails.includes(String(d.email).toLowerCase()))
+        if (d.email && terdaftar.emails.includes(String(d.email).toLowerCase()))
           kesalahan.push({ baris: d.baris, kolom: "email", pesan: "Email sudah terdaftar." });
         if (d.npm && terdaftar.npms.includes(d.npm)) kesalahan.push({ baris: d.baris, kolom: "npm", pesan: "NPM sudah terdaftar." });
       }
@@ -385,8 +396,8 @@ export async function createAnggotaBulk(req: Request, res: Response): Promise<vo
       return;
     }
 
-    const jumlah = await anggotaRepo.createAnggotaBulk(data.map(({ baris, ...d }: any) => d));
-    res.status(201).json({ message: `${jumlah} anggota ditambahkan.`, jumlah });
+    const hasil = await anggotaRepo.createAnggotaBulk(data.map(({ baris, ...d }: any) => d));
+    res.status(201).json({ message: `${hasil.jumlah} anggota ditambahkan.`, jumlah: hasil.jumlah, npm_dibuat: hasil.npm_dibuat });
   } catch (error: any) {
     console.error("Gagal menambah anggota massal:", error);
     if (error?.code === "23505") {

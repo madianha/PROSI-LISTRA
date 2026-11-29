@@ -216,3 +216,60 @@ describe("Anggota Routes with ERD v5 Schema", () => {
     });
   });
 });
+
+// akun Admin (admin@unpar.ac.id) tidak boleh dilihat atau diubah lewat /api/anggota oleh siapa pun
+describe("akun Admin tersembunyi", () => {
+  beforeEach(() => vi.resetAllMocks());
+
+  it("GET /api/anggota tidak memuat Admin", async () => {
+    vi.mocked(pool.query).mockResolvedValueOnce({ rows: [] } as any);
+
+    const res = await request(app).get("/api/anggota?search=admin").set("Authorization", LOGIN);
+
+    expect(res.status).toBe(200);
+    expect(vi.mocked(pool.query).mock.calls[0][0]).toContain("a.peran <> 'admin'");
+  });
+
+  it("GET /api/anggota/1 untuk Admin = 404", async () => {
+    vi.mocked(pool.query).mockResolvedValueOnce({ rows: [] } as any);
+
+    const res = await request(app).get("/api/anggota/1").set("Authorization", LOGIN);
+
+    expect(res.status).toBe(404);
+    expect(vi.mocked(pool.query).mock.calls[0][0]).toContain("a.peran <> 'admin'");
+  });
+
+  it("PATCH /api/anggota/1/status untuk Admin = 404", async () => {
+    vi.mocked(pool.query).mockResolvedValueOnce({ rows: [], rowCount: 0 } as any);
+
+    const res = await request(app).patch("/api/anggota/1/status").set("Authorization", LOGIN).send({ is_aktif: false });
+
+    expect(res.status).toBe(404);
+    expect(vi.mocked(pool.query).mock.calls[0][0]).toContain("peran <> 'admin'");
+  });
+
+  it("PUT /api/anggota/:id ke peran Admin = 400", async () => {
+    const res = await request(app)
+      .put("/api/anggota/5")
+      .set("Authorization", LOGIN)
+      .send({ nama: "X", email: "x@x.id", peran: "Admin" });
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe("Peran Admin hanya dapat ditambahkan langsung melalui database.");
+    expect(pool.connect).not.toHaveBeenCalled();
+  });
+
+  it("PUT /api/anggota/1 untuk Admin = 404", async () => {
+    const mockClient = { query: vi.fn().mockResolvedValue({ rowCount: 0, rows: [] }), release: vi.fn() };
+    vi.mocked(pool.connect).mockResolvedValueOnce(mockClient as any);
+
+    const res = await request(app)
+      .put("/api/anggota/1")
+      .set("Authorization", LOGIN)
+      .send({ nama: "Admin", email: "admin@unpar.ac.id", peran: "Anggota" });
+
+    expect(res.status).toBe(404);
+    const update = mockClient.query.mock.calls.find(([sql]) => String(sql).includes("UPDATE anggota"));
+    expect(update?.[0]).toContain("peran <> 'admin'");
+  });
+});

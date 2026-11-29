@@ -32,7 +32,7 @@ const kirim = (anggota: unknown[]) => request(app).post("/api/anggota/bulk").set
 beforeEach(() => {
   vi.resetAllMocks();
   mocked.cariTerdaftar.mockResolvedValue({ emails: [], npms: [] });
-  mocked.createAnggotaBulk.mockImplementation(async (list) => list.length);
+  mocked.createAnggotaBulk.mockImplementation(async (list) => ({ jumlah: list.length, npm_dibuat: [] }));
 });
 
 describe("POST /api/anggota/bulk", () => {
@@ -79,6 +79,65 @@ describe("POST /api/anggota/bulk", () => {
   it("tabel kosong atau terlalu banyak baris = 400", async () => {
     expect((await kirim([])).status).toBe(400);
     expect((await kirim(Array.from({ length: 501 }, (_, i) => baris({ email: `a${i}@x.id`, npm: "" })))).status).toBe(400);
+  });
+
+  it("dua alumni tanpa email tidak dianggap email ganda; email kosong tidak ikut dicek ke database", async () => {
+    const res = await kirim([
+      baris({ nama: "Maya", email: "", npm: "", peran: "Alumni" }),
+      baris({ nama: "Rizky", email: "", npm: "", peran: "Alumni" }),
+    ]);
+
+    expect(res.status).toBe(201);
+    expect(mocked.cariTerdaftar.mock.calls[0][0]).toEqual([]);
+    expect(mocked.createAnggotaBulk.mock.calls[0][0].map((d) => [d.email, d.npm])).toEqual([
+      [null, null],
+      [null, null],
+    ]);
+  });
+
+  it("email student yang angkanya beda dengan NPM dikoreksi, kecuali Pelatih", async () => {
+    const res = await kirim([
+      baris({ nama: "Sari", email: "6182301040@student.unpar.ac.id", npm: "6182301004", peran: "Anggota" }),
+      baris({ nama: "Sri", email: "6182301041@student.unpar.ac.id", npm: "6182301005", peran: "Pelatih", jabatan: "" }),
+    ]);
+
+    expect(res.status).toBe(201);
+    expect(mocked.createAnggotaBulk.mock.calls[0][0].map((d) => d.email)).toEqual([
+      "6182301004@student.unpar.ac.id",
+      "6182301041@student.unpar.ac.id",
+    ]);
+  });
+
+  it("alumni dengan email student tanpa NPM: NPM dari email, ikut dicek ganda", async () => {
+    mocked.cariTerdaftar.mockResolvedValue({ emails: [], npms: ["6181901011"] });
+
+    const res = await kirim([baris({ nama: "Maya", email: "6181901011@student.unpar.ac.id", npm: "", peran: "Alumni" })]);
+
+    expect(res.status).toBe(400);
+    expect(mocked.cariTerdaftar.mock.calls[0][1]).toEqual(["6181901011"]);
+    expect(res.body.kesalahan).toEqual([{ baris: 1, kolom: "npm", pesan: "NPM sudah terdaftar." }]);
+  });
+
+  it("peran selain Alumni tanpa email ditolak", async () => {
+    const res = await kirim([baris({ email: "", peran: "Anggota" })]);
+
+    expect(res.status).toBe(400);
+    expect(res.body.kesalahan).toEqual([{ baris: 1, kolom: "email", pesan: "Email wajib diisi." }]);
+  });
+
+  it("alumni dengan NPM tanpa email: email = <npm>@student.unpar.ac.id", async () => {
+    await kirim([baris({ nama: "Maya", email: "", npm: "6181901011", peran: "Alumni" })]);
+
+    expect(mocked.createAnggotaBulk.mock.calls[0][0][0]).toMatchObject({ npm: "6181901011", email: "6181901011@student.unpar.ac.id" });
+  });
+
+  it("balasan berhasil memuat NPM buatan", async () => {
+    mocked.createAnggotaBulk.mockResolvedValue({ jumlah: 1, npm_dibuat: ["0000000000"] });
+
+    const res = await kirim([baris({ nama: "Maya", email: "maya@x.id", npm: "", peran: "Alumni" })]);
+
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({ message: "1 anggota ditambahkan.", jumlah: 1, npm_dibuat: ["0000000000"] });
   });
 
   it("tanpa login = 401", async () => {

@@ -122,7 +122,8 @@ export async function me(_req: Request, res: Response): Promise<void> {
       res.status(401).json({ message: "Sesi login tidak valid. Silakan login ulang." });
       return;
     }
-    const anggota = await getAnggotaById(id);
+    // termasukAdmin: akun Admin disembunyikan dari daftar anggota, tapi tetap bisa membuka panel internal
+    const anggota = await getAnggotaById(id, { termasukAdmin: true });
     if (!anggota || !anggota.is_aktif) {
       res.status(401).json({ message: "Sesi login tidak valid atau akun tidak aktif." });
       return;
