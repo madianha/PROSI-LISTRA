@@ -12,6 +12,7 @@ import LoginInternal from "./pages/internal/login";
 
 import InternalLayout from "./components/internal/InternalLayout";
 import HalamanTidakAda from "./components/HalamanTidakAda";
+import InternalDashboard from "./pages/internal/dashboard";
 import InternalKalender from "./pages/internal/kalender";
 import InternalAcaraDetail from "./pages/internal/acara-detail";
 import InternalJasa from "./pages/internal/jasa";
@@ -49,6 +50,7 @@ export default function App() {
 
       {/* Internal pages: TopBar + SideNav */}
       <Route path="/internal" component={InternalLayout}>
+        <Route path="/dashboard" component={InternalDashboard} />
         <Route path="/kalender" component={InternalKalender} />
         <Route path="/kalender/:id" component={InternalAcaraDetail} />
         <Route path="/jasa" component={InternalJasa} />

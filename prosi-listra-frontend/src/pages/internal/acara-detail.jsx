@@ -4,22 +4,11 @@ import { Portal } from "solid-js/web";
 import { faBan, faChevronLeft, faEyeSlash, faLocationDot, faPen, faTimes, faUsers } from "@fortawesome/free-solid-svg-icons";
 import Icon from "../../components/Icon";
 import EventWizard from "../../components/internal/kalender/EventWizard";
+import TombolPdf from "../../components/internal/TombolPdf";
 import { cancelAcara, getAcara, updateAcara } from "../../api/acara";
-import { formatJam, formatRentang, formatTanggal, NAMA_TIPE, selisihHari } from "../../utils/kalender";
+import { formatJam, formatRentang, formatTanggal, formatWaktuBatal, NAMA_TIPE, selisihHari } from "../../utils/kalender";
 import { WARNA_TIPE, WarnaKecukupan } from "./kalender";
 
-function formatWaktuBatal(iso) {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleString("id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
 
 /** Detail Event: hari, jam, jasa per hari, performer, dan kecukupan. */
 export default function InternalAcaraDetail() {
@@ -110,8 +99,10 @@ export default function InternalAcaraDetail() {
                     </Show>
                   </p>
                 </div>
-                <Show when={a().status !== "dibatalkan"}>
-                  <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-start gap-2">
+                  {/* PDF event: juga untuk event yang dibatalkan; jsPDF baru dimuat saat diklik */}
+                  <TombolPdf onUnduh={async () => (await import("../../utils/laporanPdf")).unduhPdfEvent(a())} />
+                  <Show when={a().status !== "dibatalkan"}>
                     <button
                       type="button"
                       onClick={() => setWizard(2)}
@@ -126,8 +117,8 @@ export default function InternalAcaraDetail() {
                     >
                       <Icon icon={faBan} class="text-xs" /> Batalkan event
                     </button>
-                  </div>
-                </Show>
+                  </Show>
+                </div>
               </div>
 
               <Show when={a().status === "dibatalkan"}>

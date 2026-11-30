@@ -27,6 +27,8 @@
   "dependencies": {
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@solidjs/router": "^1.0.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "solid-js": "^1.9.9",
     "tinymce": "^8.10.0"
   }

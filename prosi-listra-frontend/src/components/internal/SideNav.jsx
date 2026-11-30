@@ -5,6 +5,7 @@ import { For } from "solid-js";
 // `aktif` (optional) decides when the link is highlighted; by default it's
 // highlighted on its own page and every page under it.
 const MENU = [
+  { href: "/internal/dashboard", label: "Dashboard" },
   { href: "/internal/kalender", label: "Kalender Event" },
   {
     href: "/internal/jasa",

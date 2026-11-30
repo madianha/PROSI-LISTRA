@@ -160,7 +160,7 @@ describe("Menu HP panel internal", () => {
     return { tombol, menu: document.getElementById(tombol.getAttribute("aria-controls")) };
   }
 
-  it("tombol menu membuka menu di dalam bar atas: 8 tautan sidebar, lalu Keluar", async () => {
+  it("tombol menu membuka menu di dalam bar atas: 9 tautan sidebar, lalu Keluar", async () => {
     renderInternal("/internal/kontak");
     const tombolBuka = await screen.findByRole("button", { name: "Buka menu" });
     expect(tombolBuka.getAttribute("aria-expanded")).toBe("false");
@@ -172,6 +172,7 @@ describe("Menu HP panel internal", () => {
     // di dalam bar atas yang menempel di atas layar, jadi bisa dibuka dari posisi gulir mana pun
     expect(screen.getByRole("banner").contains(menu)).toBe(true);
     expect(within(menu).getAllByRole("link").map((a) => a.textContent.trim())).toEqual([
+      "Dashboard",
       "Kalender Event",
       "Katalog Jasa",
       "Alat Musik",
