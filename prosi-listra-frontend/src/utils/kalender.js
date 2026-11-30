@@ -83,6 +83,11 @@ export function formatRentang(mulai, selesai) {
   return `${lengkap(mulai)} – ${lengkap(selesai)}`;
 }
 
+/** Rentang tanggal sebuah event; "Belum ada tanggal" bila event belum punya hari (tanggal_mulai null). */
+export function teksTanggalAcara(acara) {
+  return acara.tanggal_mulai ? formatRentang(acara.tanggal_mulai, acara.tanggal_selesai) : "Belum ada tanggal";
+}
+
 /** Waktu pembatalan event (ISO) -> "28 Nov 2026, 12.00" menurut jam pengguna; "" bila kosong / tidak sah. */
 export function formatWaktuBatal(iso) {
   if (!iso) return "";

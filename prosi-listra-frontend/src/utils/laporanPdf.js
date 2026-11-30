@@ -183,6 +183,11 @@ export async function buatPdfBagian(bagian, dashboard, pilihan) {
   return doc;
 }
 
+// Jam, Jasa, Kecukupan lebar tetap (mm), Performer mengisi sisanya: kolom tabel semua hari sejajar
+const KOLOM_HARI = { 0: { cellWidth: 26 }, 1: { cellWidth: 46 }, 3: { cellWidth: 32 } };
+// judul hari + kepala tabel + minimal satu baris (mm); bila sisa halaman kurang, judul pindah bersama tabelnya
+const RUANG_HARI = 40;
+
 /** PDF satu event, isinya sama dengan halaman Detail Event. */
 export async function buatPdfEvent(acara) {
   const doc = baruA4("portrait");
@@ -193,8 +198,12 @@ export async function buatPdfEvent(acara) {
     columnStyles: { 0: { fontStyle: "bold", cellWidth: 45 } },
   });
   for (const hari of hariEvent(acara)) {
+    if (y > doc.internal.pageSize.getHeight() - RUANG_HARI) {
+      doc.addPage();
+      y = 20;
+    }
     y = paragraf(doc, hari.judul, y, { tebal: true });
-    y = tabel(doc, y - 2, ["Jam", "Jasa", "Performer", "Kecukupan"], hari.baris);
+    y = tabel(doc, y - 2, ["Jam", "Jasa", "Performer", "Kecukupan"], hari.baris, { columnStyles: KOLOM_HARI });
   }
   footer(doc);
   return doc;

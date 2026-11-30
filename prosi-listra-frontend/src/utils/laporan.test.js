@@ -194,4 +194,9 @@ describe("isi PDF per event", () => {
     expect(batal.Status).toMatch(/^Dibatalkan pada 28 Nov 2026, \d{2}\.\d{2}$/);
     expect(lain.Catatan).toBe("Nama disembunyikan di jadwal publik");
   });
+
+  it("info event tanpa hari: Tanggal 'Belum ada tanggal' (sama dengan halaman Detail Event)", () => {
+    const info = Object.fromEntries(infoEvent(acara({ acara_jasa: [], tanggal_mulai: null, tanggal_selesai: null })));
+    expect(info.Tanggal).toBe("Belum ada tanggal");
+  });
 });

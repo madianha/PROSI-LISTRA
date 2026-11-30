@@ -63,6 +63,7 @@ const semuaTeks = () => [
 
 beforeEach(() => {
   vi.clearAllMocks();
+  doc.lastAutoTable.finalY = 60;
   doc.getNumberOfPages.mockReturnValue(1);
   doc.splitTextToSize.mockImplementation((teks) => [teks]);
   // logo gagal dimuat: PDF tetap dibuat tanpa logo
@@ -194,6 +195,32 @@ describe("PDF per event", () => {
     expect(semuaTeks()).toEqual(expect.arrayContaining(["Hari 1 · Sab, 12 Des 2026", "Hari 2 · Min, 13 Des 2026", "Keluarga Wijaya"]));
     expect(semuaTeks().some((t) => t.includes("terakhir") || t === "Semua data")).toBe(false);
     expect(doc.save).toHaveBeenCalledWith("listra-event-5.pdf");
+  });
+
+  it("judul hari tidak tertinggal sendirian di bawah halaman: pindah ke halaman baru bersama tabelnya", async () => {
+    doc.lastAutoTable.finalY = 254; // tabel sebelumnya berakhir dekat bawah halaman (A4 portrait = 297 mm)
+
+    await unduhPdfEvent(acara);
+
+    expect(doc.addPage).toHaveBeenCalled();
+    const judul = doc.text.mock.calls.find(([t]) => t === "Hari 1 · Sab, 12 Des 2026");
+    expect(judul[2]).toBe(20); // y = atas halaman baru
+  });
+
+  it("ada ruang cukup: judul hari tetap di halaman yang sama", async () => {
+    await unduhPdfEvent(acara);
+
+    expect(doc.addPage).not.toHaveBeenCalled();
+  });
+
+  it("tabel tiap hari memakai lebar kolom yang sama (Jam, Jasa, Kecukupan tetap; Performer sisanya)", async () => {
+    await unduhPdfEvent(acara);
+
+    const lebar = autoTable.mock.calls.filter(([, opsi]) => opsi.head).map(([, opsi]) => opsi.columnStyles);
+    expect(lebar).toHaveLength(2);
+    for (const kolom of [0, 1, 3]) expect(lebar[0]?.[kolom]?.cellWidth).toEqual(expect.any(Number));
+    expect(lebar[0]?.[2]).toBeUndefined();
+    expect(lebar[1]).toEqual(lebar[0]);
   });
 });
 

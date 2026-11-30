@@ -39,3 +39,13 @@ describe("Detail Event: Unduh PDF", () => {
     await waitFor(() => expect(unduhPdfEvent).toHaveBeenCalledWith(data));
   });
 });
+
+describe("Detail Event: event tanpa hari", () => {
+  it("tanggal ditulis 'Belum ada tanggal', bukan Invalid Date", async () => {
+    getAcara.mockResolvedValue({ ...acara("aktif"), tanggal_mulai: null, tanggal_selesai: null });
+    renderRoute(InternalAcaraDetail, { path: "/internal/kalender/:id", url: "/internal/kalender/5" });
+
+    expect(await screen.findByText(/Belum ada tanggal/)).toBeTruthy();
+    expect(screen.queryByText(/Invalid Date/)).toBeNull();
+  });
+});

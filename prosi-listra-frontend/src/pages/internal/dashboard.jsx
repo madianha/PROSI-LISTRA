@@ -236,10 +236,13 @@ export default function InternalDashboard() {
       <Switch>
         <Match when={data.error}>
           <div className="mt-6 rounded-xl border border-[#f0dedf] bg-white p-8 text-center text-sm text-[#685856]">
-            {data.error.message}{" "}
-            <button type="button" onClick={refetch} className="min-h-11 cursor-pointer px-2 font-semibold text-[#54141d] underline">
-              Coba lagi
-            </button>
+            {/* selama dimuat ulang (Coba lagi / ganti rentang), pesan gagal lama diganti tulisan memuat */}
+            <Show when={!data.loading} fallback="Memuat dashboard…">
+              {data.error.message}{" "}
+              <button type="button" onClick={refetch} className="min-h-11 cursor-pointer px-2 font-semibold text-[#54141d] underline">
+                Coba lagi
+              </button>
+            </Show>
           </div>
         </Match>
         <Match when={data.loading && !data.latest}>

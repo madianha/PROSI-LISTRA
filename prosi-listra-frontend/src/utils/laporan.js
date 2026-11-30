@@ -11,6 +11,7 @@ import {
   selisihHari,
   tambahHari,
   teksKecukupan,
+  teksTanggalAcara,
 } from "./kalender";
 
 export const PRESET_RENTANG = [
@@ -111,7 +112,7 @@ export function namaFilePdfEvent(idAcara) {
 export function infoEvent(acara) {
   const info = [
     ["Jenis", NAMA_TIPE[acara.tipe_acara] ?? acara.tipe_acara],
-    ["Tanggal", acara.tanggal_mulai ? formatRentang(acara.tanggal_mulai, acara.tanggal_selesai) : "-"],
+    ["Tanggal", teksTanggalAcara(acara)],
     ["Lokasi", acara.lokasi || "-"],
     ["Penanggung Jawab", acara.acara_pj.length ? acara.acara_pj.map((p) => p.nama).join(", ") : "PJ Tidak Spesifik"],
   ];

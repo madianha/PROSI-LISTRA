@@ -227,6 +227,22 @@ describe("Dashboard", () => {
     expect(getDashboard).toHaveBeenCalledTimes(2);
   });
 
+  it("Coba lagi: selama dimuat ulang tampil 'Memuat dashboard…', bukan pesan gagal lama", async () => {
+    let selesai;
+    getDashboard
+      .mockRejectedValueOnce(new Error("Tidak bisa terhubung ke server. Coba lagi nanti."))
+      .mockImplementationOnce(() => new Promise((resolve) => (selesai = resolve)));
+    tampilkan();
+    await screen.findByText(/Tidak bisa terhubung ke server/);
+
+    fireEvent.click(screen.getByRole("button", { name: "Coba lagi" }));
+
+    expect(await screen.findByText("Memuat dashboard…")).toBeTruthy();
+    expect(screen.queryByText(/Tidak bisa terhubung ke server/)).toBeNull();
+    selesai(DATA);
+    expect(await screen.findByText("14 / 16")).toBeTruthy();
+  });
+
   it("Unduh PDF memanggil unduhPdfBagian dengan bagian, data, dan pilihan rentang", async () => {
     tampilkan();
     await screen.findByText("14 / 16");

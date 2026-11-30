@@ -6,7 +6,7 @@ import Icon from "../../components/Icon";
 import EventWizard from "../../components/internal/kalender/EventWizard";
 import TombolPdf from "../../components/internal/TombolPdf";
 import { cancelAcara, getAcara, updateAcara } from "../../api/acara";
-import { formatJam, formatRentang, formatTanggal, formatWaktuBatal, NAMA_TIPE, selisihHari } from "../../utils/kalender";
+import { formatJam, formatTanggal, formatWaktuBatal, NAMA_TIPE, selisihHari, teksTanggalAcara } from "../../utils/kalender";
 import { WARNA_TIPE, WarnaKecukupan } from "./kalender";
 
 
@@ -92,7 +92,7 @@ export default function InternalAcaraDetail() {
                   </div>
                   <h1 className="mt-2 font-serif text-2xl font-bold text-[#39000a]">{a().nama_acara}</h1>
                   <p className="mt-1 text-sm text-[#685856]">
-                    {formatRentang(a().tanggal_mulai, a().tanggal_selesai)}
+                    {teksTanggalAcara(a())}
                     <Show when={a().lokasi}>
                       {" · "}
                       <Icon icon={faLocationDot} class="text-xs" /> {a().lokasi}
@@ -359,7 +359,7 @@ function ModalBatalEvent(props) {
               </span>
               <p className="mt-1.5 text-base font-bold text-[#39000a]">{props.acara.nama_acara}</p>
               <p className="mt-0.5 text-xs text-[#685856]">
-                {formatRentang(props.acara.tanggal_mulai, props.acara.tanggal_selesai)}
+                {teksTanggalAcara(props.acara)}
                 <Show when={props.acara.lokasi}>
                   {" · "}
                   <Icon icon={faLocationDot} class="text-[11px]" /> {props.acara.lokasi}

@@ -37,6 +37,10 @@ export default function TombolPdf(props) {
         <Icon icon={faFilePdf} />
         <Show when={!props.ikonSaja}>{menyiapkan() ? "Menyiapkan…" : "Unduh PDF"}</Show>
       </button>
+      {/* aria-label menutupi teks "Menyiapkan…" di tombol, jadi pembaca layar diberi tahu lewat status ini */}
+      <span role="status" className="sr-only">
+        {menyiapkan() ? "Menyiapkan PDF…" : ""}
+      </span>
       <Show when={gagal()}>
         <p role="alert" className="text-xs text-red-700">
           Gagal membuat PDF. Coba lagi.
