@@ -121,6 +121,12 @@ describe("tabel (sama untuk layar dan PDF)", () => {
     expect([kosong[2], kosong[3], kosong[4]]).toEqual(["Acara LISTRA", "-", "Tanpa jasa"]);
     expect([tanpaHari[0], tanpaHari[4], tanpaHari[5]]).toEqual(["-", "Tanpa jasa", "-"]);
   });
+
+  it("Rekap: kolom Event membuka Detail Event (tautan ditandai di definisi kolom, bukan lewat teks judul)", () => {
+    const bertautan = KOLOM_REKAP.filter((k) => k.tautan);
+    expect(bertautan.map((k) => k.judul)).toEqual(["Event"]);
+    expect(bertautan[0].tautan(acara())).toBe("/internal/kalender/5");
+  });
 });
 
 describe("isi PDF per event", () => {

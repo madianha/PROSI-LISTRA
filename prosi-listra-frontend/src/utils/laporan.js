@@ -61,7 +61,9 @@ function daftarJasa(acara) {
   return nama.length ? nama.join(", ") : "Tanpa jasa";
 }
 
-// kurang(baris) = true -> angka ditulis merah tebal, di layar dan di PDF
+// Kolom tabel: { judul, isi(baris) -> teks }, ditambah bila perlu:
+// kurang(baris) -> true = angka merah tebal (layar dan PDF);
+// tautan(baris) -> alamat = isi sel jadi link (hanya di layar; PDF tetap teks).
 export const KOLOM_JASA = [
   { judul: "Jasa", isi: (j) => (j.is_aktif ? j.nama : `${j.nama} (nonaktif)`) },
   { judul: "Jenis", isi: (j) => JENIS_JASA[j.tipe_jasa] ?? j.tipe_jasa },
@@ -86,7 +88,7 @@ export const KOLOM_ANGGOTA = [
 
 export const KOLOM_REKAP = [
   { judul: "Tanggal", isi: (a) => (a.tanggal_mulai ? formatRentang(a.tanggal_mulai, a.tanggal_selesai) : "-") },
-  { judul: "Event", isi: (a) => a.nama_acara },
+  { judul: "Event", isi: (a) => a.nama_acara, tautan: (a) => `/internal/kalender/${a.id_acara}` },
   { judul: "Jenis", isi: (a) => NAMA_TIPE[a.tipe_acara] ?? a.tipe_acara },
   { judul: "Klien", isi: (a) => a.nama_klien || "-" },
   { judul: "Jasa", isi: daftarJasa },

@@ -38,8 +38,8 @@ function Bagian(props) {
 }
 
 /**
- * Tabel dari definisi kolom (sama dengan tabel di PDF). sel(kolom, baris) = isi khusus satu sel, opsional.
- * kolom.kurang(baris) = true -> angka merah tebal (aturan yang sama dipakai PDF).
+ * Tabel dari definisi kolom (sama dengan tabel di PDF, lihat utils/laporan.js).
+ * kolom.tautan(baris) -> isi sel jadi link; kolom.kurang(baris) = true -> angka merah tebal (aturan yang sama dipakai PDF).
  */
 function Tabel(props) {
   return (
@@ -66,16 +66,19 @@ function Tabel(props) {
                 <For each={props.kolom}>
                   {(k) => (
                     <td className="px-3 py-2 text-[#302929]">
-                      {props.sel?.(k, baris) ??
-                        (k.kurang?.(baris) ? (
-                          <>
-                            <span className="font-semibold text-red-700">{k.isi(baris)}</span>
-                            {/* warna saja tidak terbaca pembaca layar */}
-                            <span className="sr-only"> (kurang)</span>
-                          </>
-                        ) : (
-                          k.isi(baris)
-                        ))}
+                      {k.tautan ? (
+                        <A href={k.tautan(baris)} className="font-semibold text-[#54141d] underline-offset-2 hover:underline">
+                          {k.isi(baris)}
+                        </A>
+                      ) : k.kurang?.(baris) ? (
+                        <>
+                          <span className="font-semibold text-red-700">{k.isi(baris)}</span>
+                          {/* warna saja tidak terbaca pembaca layar */}
+                          <span className="sr-only"> (kurang)</span>
+                        </>
+                      ) : (
+                        k.isi(baris)
+                      )}
                     </td>
                   )}
                 </For>
@@ -336,13 +339,6 @@ export default function InternalDashboard() {
                 <Tabel
                   kolom={KOLOM_REKAP}
                   data={data().acara}
-                  sel={(k, a) =>
-                    k.judul === "Event" ? (
-                      <A href={`/internal/kalender/${a.id_acara}`} className="font-semibold text-[#54141d] underline-offset-2 hover:underline">
-                        {a.nama_acara}
-                      </A>
-                    ) : undefined
-                  }
                   kolomAkhir="PDF"
                   akhir={(a) => <TombolPdf ikonSaja label={`Unduh PDF event ${a.nama_acara}`} onUnduh={() => unduhEvent(a)} />}
                 />

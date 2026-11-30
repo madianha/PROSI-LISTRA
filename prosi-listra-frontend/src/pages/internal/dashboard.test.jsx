@@ -193,7 +193,9 @@ describe("Dashboard", () => {
     fireEvent.click(screen.getByRole("button", { name: "1 tahun terakhir" }));
     expect(await screen.findByText("9 / 16")).toBeTruthy();
     selesaikanLama(DATA);
-    await Promise.resolve();
+    // Tunggu SEMUA reaksi jawaban lama selesai (satu putaran macrotask), bukan hanya satu microtask:
+    // jawaban lama yang baru ditulis beberapa langkah promise kemudian tetap tertangkap.
+    await new Promise((selesai) => setTimeout(selesai, 0));
 
     expect(screen.queryByText("14 / 16")).toBeNull();
     expect(screen.getByText("9 / 16")).toBeTruthy();
