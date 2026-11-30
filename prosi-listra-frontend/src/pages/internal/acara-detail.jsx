@@ -4,22 +4,11 @@ import { Portal } from "solid-js/web";
 import { faBan, faChevronLeft, faEyeSlash, faLocationDot, faPen, faTimes, faUsers } from "@fortawesome/free-solid-svg-icons";
 import Icon from "../../components/Icon";
 import EventWizard from "../../components/internal/kalender/EventWizard";
+import TombolPdf from "../../components/internal/TombolPdf";
 import { cancelAcara, getAcara, updateAcara } from "../../api/acara";
-import { formatJam, formatRentang, formatTanggal, NAMA_TIPE, selisihHari } from "../../utils/kalender";
+import { formatJam, formatTanggal, formatWaktuBatal, NAMA_TIPE, selisihHari, teksTanggalAcara } from "../../utils/kalender";
 import { WARNA_TIPE, WarnaKecukupan } from "./kalender";
 
-function formatWaktuBatal(iso) {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleString("id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
 
 /** Detail Event: hari, jam, jasa per hari, performer, dan kecukupan. */
 export default function InternalAcaraDetail() {
@@ -103,15 +92,17 @@ export default function InternalAcaraDetail() {
                   </div>
                   <h1 className="mt-2 font-serif text-2xl font-bold text-[#39000a]">{a().nama_acara}</h1>
                   <p className="mt-1 text-sm text-[#685856]">
-                    {formatRentang(a().tanggal_mulai, a().tanggal_selesai)}
+                    {teksTanggalAcara(a())}
                     <Show when={a().lokasi}>
                       {" · "}
                       <Icon icon={faLocationDot} class="text-xs" /> {a().lokasi}
                     </Show>
                   </p>
                 </div>
-                <Show when={a().status !== "dibatalkan"}>
-                  <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-start gap-2">
+                  {/* PDF event: juga untuk event yang dibatalkan; jsPDF baru dimuat saat diklik */}
+                  <TombolPdf onUnduh={async () => (await import("../../utils/laporanPdf")).unduhPdfEvent(a())} />
+                  <Show when={a().status !== "dibatalkan"}>
                     <button
                       type="button"
                       onClick={() => setWizard(2)}
@@ -126,8 +117,8 @@ export default function InternalAcaraDetail() {
                     >
                       <Icon icon={faBan} class="text-xs" /> Batalkan event
                     </button>
-                  </div>
-                </Show>
+                  </Show>
+                </div>
               </div>
 
               <Show when={a().status === "dibatalkan"}>
@@ -368,7 +359,7 @@ function ModalBatalEvent(props) {
               </span>
               <p className="mt-1.5 text-base font-bold text-[#39000a]">{props.acara.nama_acara}</p>
               <p className="mt-0.5 text-xs text-[#685856]">
-                {formatRentang(props.acara.tanggal_mulai, props.acara.tanggal_selesai)}
+                {teksTanggalAcara(props.acara)}
                 <Show when={props.acara.lokasi}>
                   {" · "}
                   <Icon icon={faLocationDot} class="text-[11px]" /> {props.acara.lokasi}

@@ -5,6 +5,7 @@
 //   acara_jasa       -> satu baris per jasa per hari (tanggal, jam_mulai, jam_selesai, id_jasa, is_tidak_spesifik)
 //   acara_performer  -> id_anggota ATAU nama_performer
 // Rentang tanggal event tidak disimpan; dihitung dari tanggal di acara_jasa.
+import type { RentangTanggal } from "../repositories/acaraRepository";
 
 export type TipeAcara = "job_external" | "listra";
 
@@ -49,6 +50,21 @@ export function isTanggalValid(value: unknown): value is string {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+/** ?dari=YYYY-MM-DD&sampai=YYYY-MM-DD (keduanya opsional). Dipakai /api/acara dan /api/dashboard. */
+export function bacaRentang(query: Record<string, unknown>): { ok: true; rentang: RentangTanggal } | { ok: false; message: string } {
+  const rentang: RentangTanggal = {};
+  for (const key of ["dari", "sampai"] as const) {
+    const value = query[key];
+    if (value === undefined || value === "") continue;
+    if (!isTanggalValid(value)) return { ok: false, message: `Parameter ${key} harus berformat YYYY-MM-DD.` };
+    rentang[key] = value;
+  }
+  if (rentang.dari && rentang.sampai && rentang.sampai < rentang.dari) {
+    return { ok: false, message: "Parameter sampai tidak boleh sebelum dari." };
+  }
+  return { ok: true, rentang };
 }
 
 /** "9:05", "09:05", "09:05:00" -> "09:05"; selain itu null. */

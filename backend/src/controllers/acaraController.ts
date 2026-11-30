@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import * as acaraRepo from "../repositories/acaraRepository";
-import { isTanggalValid, validateAcaraPayload, type AcaraInput } from "../validation/acaraValidation";
+import { bacaRentang, validateAcaraPayload, type AcaraInput } from "../validation/acaraValidation";
 
 const TIDAK_DITEMUKAN = { message: "Event tidak ditemukan." };
 const ERROR_SERVER = { message: "Terjadi kesalahan pada server." };
@@ -9,21 +9,6 @@ function parseId(raw: string): number | null {
   if (!/^\d+$/.test(raw)) return null;
   const id = Number(raw);
   return id > 0 && Number.isSafeInteger(id) ? id : null;
-}
-
-/** ?dari=YYYY-MM-DD&sampai=YYYY-MM-DD (keduanya opsional). */
-function bacaRentang(req: Request): { ok: true; rentang: acaraRepo.RentangTanggal } | { ok: false; message: string } {
-  const rentang: acaraRepo.RentangTanggal = {};
-  for (const key of ["dari", "sampai"] as const) {
-    const value = req.query[key];
-    if (value === undefined || value === "") continue;
-    if (!isTanggalValid(value)) return { ok: false, message: `Parameter ${key} harus berformat YYYY-MM-DD.` };
-    rentang[key] = value;
-  }
-  if (rentang.dari && rentang.sampai && rentang.sampai < rentang.dari) {
-    return { ok: false, message: "Parameter sampai tidak boleh sebelum dari." };
-  }
-  return { ok: true, rentang };
 }
 
 // PJ: anggota aktif berperan Kepengurusan (bukan Alumni, bukan akun Admin).
@@ -68,7 +53,7 @@ function kirimErrorSimpan(res: Response, error: any, aksi: string): void {
 }
 
 export async function listAcara(req: Request, res: Response): Promise<void> {
-  const rentang = bacaRentang(req);
+  const rentang = bacaRentang(req.query);
   if (!rentang.ok) {
     res.status(400).json({ message: rentang.message });
     return;
@@ -82,7 +67,7 @@ export async function listAcara(req: Request, res: Response): Promise<void> {
 }
 
 export async function listJadwal(req: Request, res: Response): Promise<void> {
-  const rentang = bacaRentang(req);
+  const rentang = bacaRentang(req.query);
   if (!rentang.ok) {
     res.status(400).json({ message: rentang.message });
     return;

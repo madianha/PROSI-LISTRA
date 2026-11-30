@@ -83,6 +83,25 @@ export function formatRentang(mulai, selesai) {
   return `${lengkap(mulai)} – ${lengkap(selesai)}`;
 }
 
+/** Rentang tanggal sebuah event; "Belum ada tanggal" bila event belum punya hari (tanggal_mulai null). */
+export function teksTanggalAcara(acara) {
+  return acara.tanggal_mulai ? formatRentang(acara.tanggal_mulai, acara.tanggal_selesai) : "Belum ada tanggal";
+}
+
+/** Waktu pembatalan event (ISO) -> "28 Nov 2026, 12.00" menurut jam pengguna; "" bila kosong / tidak sah. */
+export function formatWaktuBatal(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 /** "16:00" -> "16.00" (penulisan jam di Indonesia) */
 export function formatJam(jam) {
   return (jam ?? "").replace(":", ".");
