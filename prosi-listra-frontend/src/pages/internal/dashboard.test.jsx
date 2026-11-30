@@ -129,6 +129,60 @@ describe("Dashboard", () => {
     expect(screen.queryByText("Tanggal akhir tidak boleh sebelum tanggal awal.")).toBeNull();
   });
 
+  it("mengetik tanggal: kolom tidak ditulis ulang (Chrome mereset ketikan per bagian bila value ditulis)", async () => {
+    tampilkan();
+    await screen.findByText("14 / 16");
+    const dari = screen.getByLabelText("Dari");
+    // catat setiap penulisan value oleh komponen; fireEvent memakai setter bawaan, jadi tidak ikut tercatat
+    const asli = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+    const tulisan = vi.fn();
+    Object.defineProperty(dari, "value", {
+      configurable: true,
+      get() {
+        return asli.get.call(this);
+      },
+      set(nilai) {
+        tulisan(nilai);
+        asli.set.call(this, nilai);
+      },
+    });
+
+    fireEvent.input(dari, { target: { value: "2026-11-01" } });
+    await waitFor(() => expect(getDashboard).toHaveBeenCalledTimes(2));
+
+    expect(tulisan).not.toHaveBeenCalled();
+  });
+
+  it("isian setengah jadi saat mengetik (tahun 0002, 0020, kolom kosong sesaat) tidak dimuat dan tidak memunculkan pesan", async () => {
+    tampilkan();
+    await screen.findByText("14 / 16");
+    const dari = screen.getByLabelText("Dari");
+
+    // urutan value yang diberi Chrome saat tahun 2025 diketik
+    for (const nilai of ["", "0002-11-01", "0020-11-01", "0202-11-01", "2025-11-01"]) {
+      fireEvent.input(dari, { target: { value: nilai } });
+      expect(screen.queryByText("Isi tanggal awal dan akhir.")).toBeNull();
+    }
+
+    await waitFor(() => expect(getDashboard).toHaveBeenCalledTimes(2));
+    expect(getDashboard.mock.calls[1][0]).toEqual({ dari: "2025-11-01", sampai: "2026-11-28" });
+    await new Promise((selesai) => setTimeout(selesai, 500));
+    expect(getDashboard).toHaveBeenCalledTimes(2);
+  });
+
+  it("setelah mengetik tanggal, memilih lagi preset yang sama mengembalikan isi kolom ke preset", async () => {
+    tampilkan();
+    await screen.findByText("14 / 16");
+
+    fireEvent.input(screen.getByLabelText("Dari"), { target: { value: "2026-11-01" } });
+    await waitFor(() => expect(getDashboard).toHaveBeenCalledTimes(2));
+    fireEvent.click(screen.getByRole("button", { name: "30 hari terakhir" }));
+
+    expect(screen.getByLabelText("Dari").value).toBe("2026-10-30");
+    expect(screen.getByLabelText("Sampai").value).toBe("2026-11-28");
+    expect(screen.getByRole("button", { name: "30 hari terakhir" }).getAttribute("aria-pressed")).toBe("true");
+  });
+
   it("respons lama yang telat tidak menimpa rentang baru", async () => {
     let selesaikanLama;
     getDashboard

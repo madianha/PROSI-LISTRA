@@ -1,5 +1,5 @@
 import { A } from "@solidjs/router";
-import { batch, createMemo, createResource, createSignal, createUniqueId, For, Match, onCleanup, Show, Switch } from "solid-js";
+import { batch, createMemo, createResource, createSignal, createUniqueId, For, Match, onCleanup, onMount, Show, Switch } from "solid-js";
 import { faStar } from "@fortawesome/free-solid-svg-icons";
 import Icon from "../../components/Icon";
 import { WARNA_BATAL, WARNA_TIPE } from "../../components/KalenderBulan";
@@ -93,6 +93,8 @@ function Tabel(props) {
 
 const KOTAK_NETRAL = "border border-[#ece2e0] bg-white text-[#39000a]";
 const KELAS_TANGGAL = "min-h-11 rounded-md border border-[#e5d5d3] bg-white px-2 text-[#302929]";
+// isian tanggal diterapkan setelah jeda ini: saat tahun diketik, Chrome sempat memberi 0002, 0020, 0202 sebelum 2025
+const JEDA_KETIK = 400;
 
 /** Kartu angka ringkasan. kotak = rincian per kategori, satu kotak per kategori (angka besar + nama); rincian = keterangan teks. */
 function Kartu(props) {
@@ -123,20 +125,46 @@ function Kartu(props) {
 /** Dashboard & Laporan: ringkasan data per rentang waktu, dengan unduhan PDF per bagian dan per event. */
 export default function InternalDashboard() {
   useJudulHalaman(() => "Dashboard");
-  // preset = id PRESET_RENTANG, atau "pilih" saat kolom Dari–Sampai diubah sendiri
+  // preset = id PRESET_RENTANG, atau "pilih" saat kolom Dari–Sampai diisi sendiri
   const [preset, setPreset] = createSignal("30-hari");
-  // isi kolom Dari–Sampai; ikut preset saat preset diklik ({} = Semua data = kosong)
+  // rentang kolom Dari–Sampai yang sudah diterapkan ({} = Semua data = kolom kosong)
   const [tanggal, setTanggal] = createSignal(rentangDariPreset("30-hari"));
-  const pilihPreset = (id) =>
+
+  // Kolom tanggal sengaja tidak diikat ke signal: menulis value saat pengguna mengetik
+  // mereset ketikan per bagian (bulan/tanggal/tahun) di Chrome. Kolom hanya ditulis saat preset dipilih.
+  let kolomDari;
+  let kolomSampai;
+  let isian = tanggal(); // isi kolom saat ini, termasuk yang belum diterapkan
+  let jeda;
+  onCleanup(() => clearTimeout(jeda));
+  const tulisKolom = (r) => {
+    isian = r;
+    kolomDari.value = r.dari ?? "";
+    kolomSampai.value = r.sampai ?? "";
+  };
+  onMount(() => tulisKolom(tanggal()));
+
+  const pilihPreset = (id) => {
+    clearTimeout(jeda);
+    const r = rentangDariPreset(id);
+    tulisKolom(r);
     batch(() => {
       setPreset(id);
-      setTanggal(rentangDariPreset(id));
+      setTanggal(r);
     });
-  const ubahTanggal = (kunci, nilai) =>
-    batch(() => {
-      setPreset("pilih");
-      setTanggal((t) => ({ ...t, [kunci]: nilai }));
-    });
+  };
+  const ubahTanggal = (kunci, nilai) => {
+    isian = { ...isian, [kunci]: nilai };
+    clearTimeout(jeda);
+    jeda = setTimeout(
+      () =>
+        batch(() => {
+          setPreset("pilih");
+          setTanggal(isian);
+        }),
+      JEDA_KETIK,
+    );
+  };
   const pesanTanggal = () => (preset() === "pilih" ? cekRentangTanggal(tanggal()) : null);
 
   // rentang yang dipakai data & PDF. Isian tanggal yang belum sah tidak mengganti rentang terakhir,
@@ -192,23 +220,12 @@ export default function InternalDashboard() {
         <div className="flex flex-wrap items-center gap-2 text-sm text-[#685856]">
           <label className="flex items-center gap-2">
             Dari
-            <input
-              type="date"
-              value={tanggal().dari ?? ""}
-              max={tanggal().sampai || undefined}
-              onInput={(e) => ubahTanggal("dari", e.currentTarget.value)}
-              className={KELAS_TANGGAL}
-            />
+            {/* tanpa min/max: rentang bisa digeser maju atau mundur mulai dari kolom mana pun */}
+            <input ref={kolomDari} type="date" onInput={(e) => ubahTanggal("dari", e.currentTarget.value)} className={KELAS_TANGGAL} />
           </label>
           <label className="flex items-center gap-2">
             Sampai
-            <input
-              type="date"
-              value={tanggal().sampai ?? ""}
-              min={tanggal().dari || undefined}
-              onInput={(e) => ubahTanggal("sampai", e.currentTarget.value)}
-              className={KELAS_TANGGAL}
-            />
+            <input ref={kolomSampai} type="date" onInput={(e) => ubahTanggal("sampai", e.currentTarget.value)} className={KELAS_TANGGAL} />
           </label>
         </div>
         <p aria-live="polite" className="text-sm text-red-700">
