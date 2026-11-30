@@ -26,6 +26,13 @@ export function rentangDariPreset(id, hari = hariIni()) {
   return {};
 }
 
+/** Rentang pilihan sendiri (kolom Dari–Sampai): pesan bila belum bisa dipakai, null bila sah. */
+export function cekRentangTanggal({ dari, sampai } = {}) {
+  if (!dari || !sampai) return "Isi tanggal awal dan akhir.";
+  if (sampai < dari) return "Tanggal akhir tidak boleh sebelum tanggal awal.";
+  return null;
+}
+
 /** "30 Okt – 28 Nov 2026" atau "Semua data". */
 export function labelRentang({ dari, sampai } = {}) {
   return dari && sampai ? formatRentang(dari, sampai) : "Semua data";
@@ -53,14 +60,19 @@ function daftarJasa(acara) {
   return nama.length ? nama.join(", ") : "Tanpa jasa";
 }
 
+// kurang(baris) = true -> angka ditulis merah tebal, di layar dan di PDF
 export const KOLOM_JASA = [
   { judul: "Jasa", isi: (j) => (j.is_aktif ? j.nama : `${j.nama} (nonaktif)`) },
   { judul: "Jenis", isi: (j) => JENIS_JASA[j.tipe_jasa] ?? j.tipe_jasa },
   { judul: "Dipentaskan", isi: (j) => String(j.dipentaskan) },
   { judul: "Anggota tampil", isi: (j) => String(j.anggota_tampil) },
-  { judul: "Penguasa", isi: (j) => String(j.penguasa) },
+  { judul: "Anggota menguasai", isi: (j) => String(j.penguasa), kurang: (j) => j.penguasa < j.min_performer },
   { judul: "Min. performer", isi: (j) => String(j.min_performer) },
 ];
+
+/** Keterangan di bawah tabel Jasa (layar dan PDF). */
+export const KETERANGAN_JASA =
+  "Anggota menguasai = anggota aktif yang punya jasa ini di Spesialisasi. Angka merah = kurang dari Min. performer.";
 
 export const KOLOM_ANGGOTA = [
   { judul: "Nama", isi: (a) => a.nama },

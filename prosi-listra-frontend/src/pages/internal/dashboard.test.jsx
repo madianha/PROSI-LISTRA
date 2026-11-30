@@ -8,6 +8,7 @@ vi.mock("../../utils/laporanPdf", () => ({ unduhPdfBagian: vi.fn(), unduhPdfEven
 import InternalDashboard from "./dashboard";
 import { getDashboard } from "../../api/dashboard";
 import { unduhPdfBagian, unduhPdfEvent } from "../../utils/laporanPdf";
+import { KETERANGAN_JASA } from "../../utils/laporan";
 
 const acara = {
   id_acara: 7,
@@ -58,12 +59,16 @@ describe("Dashboard", () => {
     expect(getDashboard.mock.calls[0][0]).toEqual({ dari: "2026-10-30", sampai: "2026-11-28" });
     expect(within(bagian("Ringkasan")).getByText("4,75 / 5")).toBeTruthy();
     expect(within(bagian("Testimoni")).getByText("4,75 / 5")).toBeTruthy();
-    expect(screen.getByText("30 Okt – 28 Nov 2026")).toBeTruthy();
+    // kolom tanggal menampilkan rentang preset yang aktif
+    expect(screen.getByLabelText("Dari").value).toBe("2026-10-30");
+    expect(screen.getByLabelText("Sampai").value).toBe("2026-11-28");
     expect(screen.getByRole("button", { name: "30 hari terakhir" }).getAttribute("aria-pressed")).toBe("true");
     const ringkasan = bagian("Ringkasan");
     expect(within(ringkasan).getByText("14 / 16")).toBeTruthy();
-    expect(within(ringkasan).getByText("Job External 7 · Acara LISTRA 2 · Dibatalkan 1")).toBeTruthy();
-    expect(within(ringkasan).getByText("Tari 11 · Musik 7")).toBeTruthy();
+    // rincian = kotak per kategori (angka + nama), bukan satu baris teks
+    const kotak = (nama) => within(within(ringkasan).getByRole("list", { name: nama })).getAllByRole("listitem").map((li) => li.textContent);
+    expect(kotak("Rincian Event")).toEqual(["7 Job External", "2 Acara LISTRA", "1 Dibatalkan"]);
+    expect(kotak("Rincian Pentas jasa")).toEqual(["11 Tari", "7 Musik"]);
     expect(within(bagian("Anggota")).getByText("Rina Oktaviani")).toBeTruthy();
     expect(within(bagian("Testimoni")).getByText("Masuk di rentang ini: Menunggu 1 · Disetujui 4 · Ditolak 1")).toBeTruthy();
     const link = within(bagian("Rekap event")).getByRole("link", { name: "Festival Budaya Kota Bandung" });
@@ -81,7 +86,47 @@ describe("Dashboard", () => {
     fireEvent.click(screen.getByRole("button", { name: "Semua data" }));
     await waitFor(() => expect(getDashboard).toHaveBeenCalledTimes(3));
     expect(getDashboard.mock.calls[2][0]).toEqual({});
-    expect(await screen.findByText("Semua data", { selector: "p" })).toBeTruthy();
+    expect(screen.getByLabelText("Dari").value).toBe("");
+    expect(screen.getByLabelText("Sampai").value).toBe("");
+  });
+
+  it("tanggal sendiri (Dari–Sampai): memuat rentang itu, tidak ada preset aktif, PDF memakai rentang itu", async () => {
+    tampilkan();
+    await screen.findByText("14 / 16");
+
+    fireEvent.input(screen.getByLabelText("Dari"), { target: { value: "2026-11-01" } });
+
+    await waitFor(() => expect(getDashboard).toHaveBeenCalledTimes(2));
+    expect(getDashboard.mock.calls[1][0]).toEqual({ dari: "2026-11-01", sampai: "2026-11-28" });
+    for (const nama of ["30 hari terakhir", "1 tahun terakhir", "Semua data"]) {
+      expect(screen.getByRole("button", { name: nama }).getAttribute("aria-pressed")).toBe("false");
+    }
+    const tombolJasa = () => within(bagian("Jasa")).getByRole("button", { name: "Unduh PDF" });
+    await waitFor(() => expect(tombolJasa().disabled).toBe(false));
+    fireEvent.click(tombolJasa());
+    await waitFor(() =>
+      expect(unduhPdfBagian).toHaveBeenCalledWith("jasa", DATA, { label: null, rentang: { dari: "2026-11-01", sampai: "2026-11-28" } }),
+    );
+
+    // kembali ke preset: kolom tanggal ikut preset
+    fireEvent.click(screen.getByRole("button", { name: "Semua data" }));
+    expect(screen.getByLabelText("Dari").value).toBe("");
+    expect(screen.getByLabelText("Sampai").value).toBe("");
+  });
+
+  it("tanggal akhir sebelum tanggal awal: pesan, tidak memuat ulang sampai diperbaiki", async () => {
+    tampilkan();
+    await screen.findByText("14 / 16");
+
+    fireEvent.input(screen.getByLabelText("Sampai"), { target: { value: "2026-10-01" } });
+
+    expect(await screen.findByText("Tanggal akhir tidak boleh sebelum tanggal awal.")).toBeTruthy();
+    expect(getDashboard).toHaveBeenCalledTimes(1);
+
+    fireEvent.input(screen.getByLabelText("Sampai"), { target: { value: "2026-11-15" } });
+    await waitFor(() => expect(getDashboard).toHaveBeenCalledTimes(2));
+    expect(getDashboard.mock.calls[1][0]).toEqual({ dari: "2026-10-30", sampai: "2026-11-15" });
+    expect(screen.queryByText("Tanggal akhir tidak boleh sebelum tanggal awal.")).toBeNull();
   });
 
   it("respons lama yang telat tidak menimpa rentang baru", async () => {
@@ -184,10 +229,13 @@ describe("Dashboard", () => {
     expect(within(testimoni).getByRole("button", { name: "Unduh PDF" }).disabled).toBe(false);
   });
 
-  it("Penguasa kurang dari minimal berwarna merah", async () => {
+  it("Anggota menguasai kurang dari Min. performer berwarna merah, dengan keterangan di bawah tabel", async () => {
     tampilkan();
     await screen.findByText("14 / 16");
 
-    expect(within(bagian("Jasa")).getByText("2").className).toContain("text-red-700");
+    const jasa = bagian("Jasa");
+    expect(within(jasa).getByRole("columnheader", { name: "Anggota menguasai" })).toBeTruthy();
+    expect(within(jasa).getByText("2").className).toContain("text-red-700");
+    expect(within(jasa).getByText(KETERANGAN_JASA)).toBeTruthy();
   });
 });

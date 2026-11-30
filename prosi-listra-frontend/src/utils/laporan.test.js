@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  cekRentangTanggal,
   formatRating,
   hariEvent,
   infoEvent,
@@ -64,6 +65,14 @@ describe("rentang waktu", () => {
     expect(formatRating(null)).toBe("-");
   });
 
+  it("rentang pilihan sendiri: wajib lengkap dan tidak terbalik", () => {
+    expect(cekRentangTanggal({ dari: "2026-11-01", sampai: "2026-11-20" })).toBeNull();
+    expect(cekRentangTanggal({ dari: "2026-11-20", sampai: "2026-11-20" })).toBeNull();
+    expect(cekRentangTanggal({ dari: "2026-11-01", sampai: "" })).toBe("Isi tanggal awal dan akhir.");
+    expect(cekRentangTanggal({})).toBe("Isi tanggal awal dan akhir.");
+    expect(cekRentangTanggal({ dari: "2026-11-20", sampai: "2026-11-01" })).toBe("Tanggal akhir tidak boleh sebelum tanggal awal.");
+  });
+
   it("nama file PDF", () => {
     expect(namaFilePdf("jasa", { dari: "2026-10-30", sampai: "2026-11-28" })).toBe("listra-jasa-2026-10-30_2026-11-28.pdf");
     expect(namaFilePdf("jasa", {})).toBe("listra-jasa-semua.pdf");
@@ -73,9 +82,16 @@ describe("rentang waktu", () => {
 
 describe("tabel (sama untuk layar dan PDF)", () => {
   it("Jasa: judul kolom, nonaktif ditandai, jenis dalam kata", () => {
-    expect(KOLOM_JASA.map((k) => k.judul)).toEqual(["Jasa", "Jenis", "Dipentaskan", "Anggota tampil", "Penguasa", "Min. performer"]);
+    expect(KOLOM_JASA.map((k) => k.judul)).toEqual(["Jasa", "Jenis", "Dipentaskan", "Anggota tampil", "Anggota menguasai", "Min. performer"]);
     const jasa = { id_jasa: 13, nama: "Tari Lenggang", tipe_jasa: "tari", is_aktif: false, dipentaskan: 1, anggota_tampil: 2, penguasa: 0, min_performer: 3 };
     expect(isiTabel(KOLOM_JASA, [jasa])).toEqual([["Tari Lenggang (nonaktif)", "Tari", "1", "2", "0", "3"]]);
+  });
+
+  it("Anggota menguasai di bawah Min. performer ditandai kurang (merah di layar dan PDF)", () => {
+    const kolom = KOLOM_JASA.find((k) => k.judul === "Anggota menguasai");
+    expect(kolom.kurang({ penguasa: 3, min_performer: 6 })).toBe(true);
+    expect(kolom.kurang({ penguasa: 4, min_performer: 4 })).toBe(false);
+    expect(KOLOM_JASA.filter((k) => k.kurang)).toHaveLength(1);
   });
 
   it("Anggota: angkatan kosong, label peran, status", () => {

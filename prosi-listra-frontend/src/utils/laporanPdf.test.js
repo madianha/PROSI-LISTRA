@@ -22,7 +22,7 @@ vi.mock("jspdf", () => ({ jsPDF }));
 vi.mock("jspdf-autotable", () => ({ default: autoTable }));
 
 import { unduhPdfBagian, unduhPdfEvent } from "./laporanPdf";
-import { isiTabel, KOLOM_JASA } from "./laporan";
+import { isiTabel, KETERANGAN_JASA, KOLOM_JASA } from "./laporan";
 
 const PILIHAN_30 = { label: "30 hari terakhir", rentang: { dari: "2026-10-30", sampai: "2026-11-28" } };
 
@@ -75,12 +75,33 @@ describe("PDF per section", () => {
 
     expect(jsPDF).toHaveBeenCalledWith(expect.objectContaining({ orientation: "landscape", format: "a4" }));
     const [, opsi] = autoTable.mock.calls[0];
-    expect(opsi.head).toEqual([["Jasa", "Jenis", "Dipentaskan", "Anggota tampil", "Penguasa", "Min. performer"]]);
+    expect(opsi.head).toEqual([["Jasa", "Jenis", "Dipentaskan", "Anggota tampil", "Anggota menguasai", "Min. performer"]]);
     expect(opsi.body).toEqual(isiTabel(KOLOM_JASA, dashboard.jasa));
     expect(opsi.headStyles.fillColor).toEqual([57, 0, 10]);
     expect(semuaTeks()).toContain("Jasa");
     expect(semuaTeks()).toContain("30 hari terakhir · 30 Okt – 28 Nov 2026");
     expect(doc.save).toHaveBeenCalledWith("listra-jasa-2026-10-30_2026-11-28.pdf");
+  });
+
+  it("Jasa: sel Anggota menguasai yang kurang ditulis merah tebal seperti di layar; keterangan di bawah tabel", async () => {
+    await unduhPdfBagian("jasa", dashboard, PILIHAN_30);
+
+    const [, opsi] = autoTable.mock.calls[0];
+    const sel = (kolom) => ({ section: "body", column: { index: kolom }, row: { index: 0 }, cell: { styles: {} } });
+    const menguasai = sel(4); // Angklung Kreasi: 3 anggota menguasai < min 6
+    opsi.didParseCell(menguasai);
+    expect(menguasai.cell.styles).toEqual({ textColor: [185, 28, 28], fontStyle: "bold" });
+    const nama = sel(0);
+    opsi.didParseCell(nama);
+    expect(nama.cell.styles).toEqual({});
+    expect(semuaTeks()).toContain(KETERANGAN_JASA);
+  });
+
+  it("rentang pilihan sendiri (tanpa label preset): baris rentang hanya tanggal", async () => {
+    await unduhPdfBagian("jasa", dashboard, { label: null, rentang: { dari: "2026-11-01", sampai: "2026-11-20" } });
+
+    expect(semuaTeks()).toContain("1–20 Nov 2026");
+    expect(doc.save).toHaveBeenCalledWith("listra-jasa-2026-11-01_2026-11-20.pdf");
   });
 
   it("semua data: baris rentang 'Semua data', nama file -semua", async () => {

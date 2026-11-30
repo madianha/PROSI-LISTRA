@@ -6,6 +6,8 @@ export const WARNA_TIPE = {
   job_external: "bg-[#39000a] text-white",
   listra: "bg-[#f3e2a9] text-[#4c3a06]",
 };
+// event dibatalkan: abu-abu, apa pun jenisnya (kalender dan rincian Dashboard)
+export const WARNA_BATAL = "border border-stone-300 bg-stone-100 text-stone-700";
 
 /** Keterangan warna jenis acara. */
 export function KeteranganTipe() {
@@ -62,9 +64,7 @@ export default function KalenderBulan(props) {
                       title={a.status === "dibatalkan" ? `${a.nama_acara} (Dibatalkan)` : a.nama_acara}
                       // truncate = nama panjang dipotong dengan "..."
                       className={`block w-full cursor-pointer truncate rounded px-1.5 py-0.5 text-left text-[11px] font-medium ${
-                        a.status === "dibatalkan"
-                          ? "border border-stone-300 bg-stone-100 text-stone-700"
-                          : WARNA_TIPE[a.tipe_acara]
+                        a.status === "dibatalkan" ? WARNA_BATAL : WARNA_TIPE[a.tipe_acara]
                       }`}
                     >
                       {a.nama_acara}

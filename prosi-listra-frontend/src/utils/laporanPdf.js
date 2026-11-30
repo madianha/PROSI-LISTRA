@@ -9,6 +9,7 @@ import {
   hariEvent,
   infoEvent,
   isiTabel,
+  KETERANGAN_JASA,
   KOLOM_ANGGOTA,
   KOLOM_JASA,
   KOLOM_REKAP,
@@ -22,6 +23,7 @@ const MARUN = [57, 0, 10];
 const KREM = [245, 239, 235];
 const TEKS = [48, 41, 41];
 const ABU = [104, 88, 86];
+const MERAH = [185, 28, 28]; // = text-red-700 di layar
 const TEPI = 14; // margin kiri/kanan (mm)
 
 const JUDUL = { ringkasan: "Ringkasan", jasa: "Jasa", anggota: "Anggota", testimoni: "Testimoni", "rekap-event": "Rekap event" };
@@ -78,6 +80,30 @@ async function kop(doc, judul, keterangan) {
 function tabel(doc, y, head, body, tambahan = {}) {
   autoTable(doc, { ...GAYA_TABEL, startY: y, head: head ? [head] : undefined, body, ...tambahan });
   return doc.lastAutoTable.finalY + 8;
+}
+
+/** Tabel dari definisi kolom (sama dengan layar); sel yang kurang (kolom.kurang) ditulis merah tebal. */
+function tabelKolom(doc, y, kolom, data) {
+  return tabel(doc, y, kolom.map((k) => k.judul), isiTabel(kolom, data), {
+    didParseCell: (sel) => {
+      if (sel.section === "body" && kolom[sel.column.index].kurang?.(data[sel.row.index])) {
+        sel.cell.styles.textColor = MERAH;
+        sel.cell.styles.fontStyle = "bold";
+      }
+    },
+  });
+}
+
+/** Keterangan kecil di bawah tabel, dibungkus ke lebar halaman. */
+function catatan(doc, teks, y) {
+  if (y > doc.internal.pageSize.getHeight() - 20) {
+    doc.addPage();
+    y = 20;
+  }
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(...ABU);
+  doc.text(doc.splitTextToSize(teks, doc.internal.pageSize.getWidth() - TEPI * 2), TEPI, y - 3);
 }
 
 /** Satu baris teks; pindah halaman bila sudah dekat bawah. */
@@ -138,17 +164,20 @@ function isiTestimoni(doc, y, d) {
   paragraf(doc, `Masuk di rentang ini: Menunggu ${t.status.menunggu} · Disetujui ${t.status.disetujui} · Ditolak ${t.status.ditolak}`, y);
 }
 
-/** PDF satu section dashboard. pilihan = { label: label preset, rentang: { dari, sampai } }. */
+/**
+ * PDF satu section dashboard.
+ * pilihan = { label: label preset, atau null untuk tanggal pilihan sendiri; rentang: { dari, sampai } }.
+ */
 export async function buatPdfBagian(bagian, dashboard, pilihan) {
   const doc = baruA4(LANDSCAPE.has(bagian) ? "landscape" : "portrait");
-  const baris = pilihan.rentang?.dari ? `${pilihan.label} · ${labelRentang(pilihan.rentang)}` : "Semua data";
+  const baris = pilihan.rentang?.dari ? [pilihan.label, labelRentang(pilihan.rentang)].filter(Boolean).join(" · ") : "Semua data";
   const y = await kop(doc, JUDUL[bagian], [baris, `Diunduh ${waktuSekarang()}`]);
 
   if (bagian === "ringkasan") isiRingkasan(doc, y, dashboard);
   else if (bagian === "testimoni") isiTestimoni(doc, y, dashboard);
-  else if (bagian === "jasa") tabel(doc, y, KOLOM_JASA.map((k) => k.judul), isiTabel(KOLOM_JASA, dashboard.jasa));
-  else if (bagian === "anggota") tabel(doc, y, KOLOM_ANGGOTA.map((k) => k.judul), isiTabel(KOLOM_ANGGOTA, dashboard.anggota));
-  else if (bagian === "rekap-event") tabel(doc, y, KOLOM_REKAP.map((k) => k.judul), isiTabel(KOLOM_REKAP, dashboard.acara));
+  else if (bagian === "jasa") catatan(doc, KETERANGAN_JASA, tabelKolom(doc, y, KOLOM_JASA, dashboard.jasa));
+  else if (bagian === "anggota") tabelKolom(doc, y, KOLOM_ANGGOTA, dashboard.anggota);
+  else if (bagian === "rekap-event") tabelKolom(doc, y, KOLOM_REKAP, dashboard.acara);
 
   footer(doc);
   return doc;
