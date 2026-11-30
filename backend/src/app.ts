@@ -5,6 +5,7 @@ import alatMusikRoutes from "./routes/alatMusikRoutes";
 import anggotaRoutes from "./routes/anggotaRoutes";
 import authRoutes from "./routes/authRoutes";
 import beritaRoutes from "./routes/beritaRoutes";
+import dashboardRoutes from "./routes/dashboardRoutes";
 import jadwalRoutes from "./routes/jadwalRoutes";
 import kontakRoutes from "./routes/kontakRoutes";
 import jasaRoutes from "./routes/jasaRoutes";
@@ -25,6 +26,7 @@ app.get("/", (_req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/anggota", anggotaRoutes);
 app.use("/api/acara", acaraRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/jadwal", jadwalRoutes);
 app.use("/api/alat-musik", alatMusikRoutes);
 app.use("/api/berita", beritaRoutes);
