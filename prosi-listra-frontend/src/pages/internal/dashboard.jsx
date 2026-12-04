@@ -4,6 +4,7 @@ import { faStar } from "@fortawesome/free-solid-svg-icons";
 import Icon from "../../components/Icon";
 import { WARNA_BATAL, WARNA_TIPE } from "../../components/KalenderBulan";
 import TombolPdf from "../../components/internal/TombolPdf";
+import { getAcara } from "../../api/acara";
 import { getDashboard } from "../../api/dashboard";
 import { useJudulHalaman } from "../../utils/judulHalaman";
 import {
@@ -193,7 +194,11 @@ export default function InternalDashboard() {
   );
 
   const unduhBagian = async (bagian) => (await modulPdf()).unduhPdfBagian(bagian, data(), pilihan());
-  const unduhEvent = async (acara) => (await modulPdf()).unduhPdfEvent(acara);
+  // baris Rekap hanya berisi ringkasan dari SQL; PDF event butuh detail lengkap (PJ, jasa per hari, performer)
+  const unduhEvent = async (baris) => {
+    const [pdf, acara] = await Promise.all([modulPdf(), getAcara(baris.id_acara)]);
+    return pdf.unduhPdfEvent(acara);
+  };
 
   const t = () => data().testimoni;
   const testimoniMasuk = () => t().status.menunggu + t().status.disetujui + t().status.ditolak;

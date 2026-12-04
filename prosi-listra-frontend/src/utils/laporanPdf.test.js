@@ -33,8 +33,8 @@ const dashboard = {
     pentas: { total: 4, tari: 3, musik: 1 },
     anggota: { tampil: 6, aktif: 16 },
   },
-  jasa: [{ id_jasa: 9, nama: "Angklung Kreasi", tipe_jasa: "musik", is_aktif: true, dipentaskan: 3, anggota_tampil: 4, penguasa: 3, min_performer: 6 }],
-  anggota: [{ id_anggota: 15, nama: "Rina Oktaviani", angkatan_unpar: 2024, peran: "anggota", is_aktif: true, penampilan: 6, event: 6 }],
+  jasa: [{ id_jasa: 9, nama: "Angklung Kreasi", tipe_jasa: "musik", is_aktif: true, dipentaskan: 3, penguasa: 3, min_performer: 6 }],
+  anggota: [{ id_anggota: 15, nama: "Rina Oktaviani", angkatan_unpar: 2024, peran: "anggota", is_aktif: true }],
   testimoni: { rata_rata: 4.75, jumlah_berating: 4, sebaran: { 1: 0, 2: 0, 3: 0, 4: 1, 5: 3 }, status: { menunggu: 1, disetujui: 4, ditolak: 1 } },
   acara: [],
 };
@@ -76,7 +76,11 @@ describe("PDF per section", () => {
 
     expect(jsPDF).toHaveBeenCalledWith(expect.objectContaining({ orientation: "landscape", format: "a4" }));
     const [, opsi] = autoTable.mock.calls[0];
+<<<<<<< HEAD
     expect(opsi.head).toEqual([["Layanan", "Jenis", "Dipentaskan", "Anggota tampil", "Anggota menguasai", "Min. performer"]]);
+=======
+    expect(opsi.head).toEqual([["Jasa", "Jenis", "Dipentaskan", "Anggota menguasai", "Min. performer"]]);
+>>>>>>> 668ef60c99d5ee52f55089f301e45ddee43cb5db
     expect(opsi.body).toEqual(isiTabel(KOLOM_JASA, dashboard.jasa));
     expect(opsi.headStyles.fillColor).toEqual([57, 0, 10]);
     expect(semuaTeks()).toContain("Layanan");
@@ -89,7 +93,7 @@ describe("PDF per section", () => {
 
     const [, opsi] = autoTable.mock.calls[0];
     const sel = (kolom) => ({ section: "body", column: { index: kolom }, row: { index: 0 }, cell: { styles: {} } });
-    const menguasai = sel(4); // Angklung Kreasi: 3 anggota menguasai < min 6
+    const menguasai = sel(3); // Angklung Kreasi: 3 anggota menguasai < min 6
     opsi.didParseCell(menguasai);
     expect(menguasai.cell.styles).toEqual({ textColor: [185, 28, 28], fontStyle: "bold" });
     const nama = sel(0);

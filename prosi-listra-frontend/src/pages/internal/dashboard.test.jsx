@@ -3,13 +3,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderRoute } from "../../test/renderRoute";
 
 vi.mock("../../api/dashboard", () => ({ getDashboard: vi.fn() }));
+vi.mock("../../api/acara", () => ({ getAcara: vi.fn() }));
 vi.mock("../../utils/laporanPdf", () => ({ unduhPdfBagian: vi.fn(), unduhPdfEvent: vi.fn() }));
 
 import InternalDashboard from "./dashboard";
+import { getAcara } from "../../api/acara";
 import { getDashboard } from "../../api/dashboard";
 import { unduhPdfBagian, unduhPdfEvent } from "../../utils/laporanPdf";
 import { KETERANGAN_JASA } from "../../utils/laporan";
 
+// detail event lengkap (GET /api/acara/:id), dipakai PDF event
 const acara = {
   id_acara: 7,
   tipe_acara: "job_external",
@@ -27,6 +30,20 @@ const acara = {
   kecukupan: { terisi: 7, dibutuhkan: 11, kurang: 4 },
 };
 
+// baris Rekap event dari SQL (dashboard)
+const rekap = {
+  id_acara: 7,
+  nama_acara: "Festival Budaya Kota Bandung",
+  tipe_acara: "job_external",
+  nama_klien: "Dinas Kebudayaan",
+  status: "aktif",
+  tanggal_mulai: "2026-11-15",
+  tanggal_selesai: "2026-11-17",
+  jasa: "Tanpa jasa",
+  performer_terisi: 7,
+  performer_dibutuhkan: 11,
+};
+
 const DATA = {
   rentang: { dari: "2026-10-30", sampai: "2026-11-28" },
   ringkasan: {
@@ -34,10 +51,10 @@ const DATA = {
     pentas: { total: 18, tari: 11, musik: 7 },
     anggota: { tampil: 14, aktif: 16 },
   },
-  jasa: [{ id_jasa: 9, nama: "Angklung Kreasi", tipe_jasa: "musik", is_aktif: true, dipentaskan: 5, anggota_tampil: 4, penguasa: 2, min_performer: 6 }],
-  anggota: [{ id_anggota: 15, nama: "Rina Oktaviani", angkatan_unpar: 2024, peran: "anggota", is_aktif: true, penampilan: 6, event: 6 }],
+  jasa: [{ id_jasa: 9, nama: "Angklung Kreasi", tipe_jasa: "musik", is_aktif: true, dipentaskan: 5, penguasa: 2, min_performer: 6 }],
+  anggota: [{ id_anggota: 15, nama: "Rina Oktaviani", angkatan_unpar: 2024, peran: "anggota", is_aktif: true }],
   testimoni: { rata_rata: 4.75, jumlah_berating: 4, sebaran: { 1: 0, 2: 0, 3: 0, 4: 1, 5: 3 }, status: { menunggu: 1, disetujui: 4, ditolak: 1 } },
-  acara: [acara],
+  acara: [rekap],
 };
 
 const bagian = (nama) => screen.getByRole("region", { name: nama });
@@ -48,6 +65,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-11-28T10:00:00"));
   getDashboard.mockResolvedValue(DATA);
+  getAcara.mockResolvedValue(acara);
 });
 afterEach(() => vi.useRealTimers());
 
@@ -258,7 +276,9 @@ describe("Dashboard", () => {
       }),
     );
     fireEvent.click(within(bagian("Rekap event")).getByRole("button", { name: "Unduh PDF event Festival Budaya Kota Bandung" }));
+    // PDF event memakai detail lengkap yang diambil saat tombol diklik
     await waitFor(() => expect(unduhPdfEvent).toHaveBeenCalledWith(acara));
+    expect(getAcara).toHaveBeenCalledWith(7);
   });
 
   it("PDF gagal: pesan di dekat tombol, tombol aktif lagi", async () => {
