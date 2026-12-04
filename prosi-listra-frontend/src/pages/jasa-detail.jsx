@@ -25,7 +25,7 @@ export default function JasaDetail() {
   const [kontak] = createResource(getKontak);
   // judul tab = nama jasa; jasa() melempar error bila gagal dimuat, jadi hanya dibaca saat sudah siap.
   // Jasa tidak ada / gagal dimuat: judul umum, bukan judul situs saja
-  useJudulHalaman(() => (jasa.state === "ready" ? jasa().nama : jasa.error ? "Detail Jasa" : ""));
+  useJudulHalaman(() => (jasa.state === "ready" ? jasa().nama : jasa.error ? "Detail Layanan" : ""));
 
   // link WhatsApp berisi nama jasa ini; null = nomor belum diisi atau kontak gagal dimuat
   const linkPesan = () =>
@@ -36,17 +36,17 @@ export default function JasaDetail() {
     <div className="px-5 py-6 sm:px-8 sm:py-8">
     <div className="mx-auto w-full max-w-[1110px]">
       <A href="/jasa" class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#54141d] hover:underline">
-        <Icon icon={faArrowLeft} class="text-xs" /> Kembali ke Jasa
+        <Icon icon={faArrowLeft} class="text-xs" /> Kembali ke Layanan
       </A>
 
       <Show when={jasa.loading}>
-        <p className="py-16 text-center text-sm text-[#685856]">Memuat detail jasa...</p>
+        <p className="py-16 text-center text-sm text-[#685856]">Memuat detail layanan...</p>
       </Show>
       <Show when={jasa.error}>
         <div className="mx-auto my-12 max-w-xl rounded-xl border border-[#f0dedf] bg-white p-6 text-center">
           <p className="text-sm text-[#685856]">{jasa.error.message}</p>
           <A href="/jasa" class="mt-3 inline-flex min-h-11 items-center font-semibold text-[#54141d] underline underline-offset-4">
-            Lihat semua jasa
+            Lihat semua layanan
           </A>
         </div>
       </Show>

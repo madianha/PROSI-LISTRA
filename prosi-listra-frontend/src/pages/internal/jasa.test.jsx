@@ -74,13 +74,13 @@ function renderHalaman() {
   return renderRoute(InternalJasa, { path: "/internal/jasa" });
 }
 
-describe("Internal Katalog Jasa (/internal/jasa)", () => {
-  it("merender jasa aktif dan nonaktif beserta penghitung X Jasa", async () => {
+describe("Internal Katalog Layanan (/internal/jasa)", () => {
+  it("merender layanan aktif dan nonaktif beserta penghitung X Layanan", async () => {
     renderHalaman();
 
     expect(await screen.findByText("Tari Merak")).toBeTruthy();
     expect(screen.getByText("Gamelan Degung")).toBeTruthy();
-    expect(screen.getByText("2 Jasa")).toBeTruthy();
+    expect(screen.getByText("2 Layanan")).toBeTruthy();
 
     // Badge Nonaktif pada Gamelan Degung
     expect(screen.getByText("Nonaktif")).toBeTruthy();
@@ -94,59 +94,59 @@ describe("Internal Katalog Jasa (/internal/jasa)", () => {
     expect(screen.getByText("Rp 3.000.000 – Rp 5.500.000")).toBeTruthy();
   });
 
-  it("memfilter daftar jasa berdasarkan kategori Semua, Tari, dan Musik serta pencarian 300ms", async () => {
+  it("memfilter daftar layanan berdasarkan kategori Semua, Tari, dan Musik serta pencarian 300ms", async () => {
     vi.useFakeTimers();
     renderHalaman();
     await vi.runAllTimersAsync();
 
     expect(screen.getByText("Tari Merak")).toBeTruthy();
     expect(screen.getByText("Gamelan Degung")).toBeTruthy();
-    expect(screen.getByText("2 Jasa")).toBeTruthy();
+    expect(screen.getByText("2 Layanan")).toBeTruthy();
 
     // Filter kategori Tari
-    const filterGroup = screen.getByRole("group", { name: /Filter kategori jasa/i });
+    const filterGroup = screen.getByRole("group", { name: /Filter kategori layanan/i });
     fireEvent.click(within(filterGroup).getByText("Tari"));
     expect(screen.getByText("Tari Merak")).toBeTruthy();
     expect(screen.queryByText("Gamelan Degung")).toBeNull();
-    expect(screen.getByText("1 Jasa")).toBeTruthy();
+    expect(screen.getByText("1 Layanan")).toBeTruthy();
 
     // Filter kategori Musik
     fireEvent.click(within(filterGroup).getByText("Musik"));
     expect(screen.queryByText("Tari Merak")).toBeNull();
     expect(screen.getByText("Gamelan Degung")).toBeTruthy();
-    expect(screen.getByText("1 Jasa")).toBeTruthy();
+    expect(screen.getByText("1 Layanan")).toBeTruthy();
 
     // Kembali ke Semua
     fireEvent.click(within(filterGroup).getByText("Semua"));
-    expect(screen.getByText("2 Jasa")).toBeTruthy();
+    expect(screen.getByText("2 Layanan")).toBeTruthy();
 
     // Pencarian berdasarkan asal provinsi dengan debounce 300ms
     const searchInput = screen.getByPlaceholderText(
-      "Cari nama jasa atau asal provinsi..."
+      "Cari nama layanan atau asal provinsi..."
     );
     fireEvent.input(searchInput, { target: { value: "Jawa Barat" } });
 
     // Sebelum 300ms belum memfilter
     await vi.advanceTimersByTimeAsync(200);
-    expect(screen.getByText("2 Jasa")).toBeTruthy();
+    expect(screen.getByText("2 Layanan")).toBeTruthy();
 
     // Setelah 300ms memfilter ke Tari Merak saja
     await vi.advanceTimersByTimeAsync(100);
-    expect(screen.getByText("1 Jasa")).toBeTruthy();
+    expect(screen.getByText("1 Layanan")).toBeTruthy();
     expect(screen.getByText("Tari Merak")).toBeTruthy();
     expect(screen.queryByText("Gamelan Degung")).toBeNull();
 
     vi.useRealTimers();
   });
 
-  it("menampilkan Asal Provinsi (Kultur) hanya saat JENIS JASA adalah Tari pada modal", async () => {
+  it("menampilkan Asal Provinsi (Kultur) hanya saat JENIS LAYANAN adalah Tari pada modal", async () => {
     renderHalaman();
     expect(await screen.findByText("Tari Merak")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Tambah Jasa Baru" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tambah Layanan Baru" }));
 
     const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText("Tambah Jasa Baru")).toBeTruthy();
+    expect(within(dialog).getByText("Tambah Layanan Baru")).toBeTruthy();
 
     // Secara bawaan Tari terpilih -> Asal Provinsi (Kultur) tampil beserta optgroup pulau
     expect(within(dialog).getByLabelText("Asal Provinsi (Kultur)")).toBeTruthy();
@@ -184,11 +184,11 @@ describe("Internal Katalog Jasa (/internal/jasa)", () => {
     renderHalaman();
     expect(await screen.findByText("Tari Merak")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Tambah Jasa Baru" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tambah Layanan Baru" }));
     const dialog = await screen.findByRole("dialog");
 
     fireEvent.click(within(dialog).getByRole("button", { name: /Musik/i }));
-    fireEvent.input(within(dialog).getByLabelText("Nama Jasa"), {
+    fireEvent.input(within(dialog).getByLabelText("Nama Layanan"), {
       target: { value: "Gamelan Kreasi Nusantara" },
     });
     fireEvent.click(within(dialog).getByRole("button", { name: /Closing/i }));
@@ -205,7 +205,7 @@ describe("Internal Katalog Jasa (/internal/jasa)", () => {
       target: { value: "20" },
     });
 
-    fireEvent.click(within(dialog).getByText("Simpan Jasa"));
+    fireEvent.click(within(dialog).getByText("Simpan Layanan"));
     expect(
       await within(dialog).findByText(
         /Harga maksimum tidak boleh lebih kecil dari harga minimum/i
@@ -221,7 +221,7 @@ describe("Internal Katalog Jasa (/internal/jasa)", () => {
       target: { value: "6000000" },
     });
 
-    fireEvent.click(within(dialog).getByText("Simpan Jasa"));
+    fireEvent.click(within(dialog).getByText("Simpan Layanan"));
     await waitFor(() =>
       expect(createJasa).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -239,23 +239,23 @@ describe("Internal Katalog Jasa (/internal/jasa)", () => {
     );
 
     expect(await screen.findByText("Gamelan Kreasi Nusantara")).toBeTruthy();
-    expect(screen.getByText("3 Jasa")).toBeTruthy();
+    expect(screen.getByText("3 Layanan")).toBeTruthy();
   });
 
   it("menampilkan pesan validasi baru untuk nominal harga minimum, harga maksimum, dan durasi", async () => {
     renderHalaman();
     expect(await screen.findByText("Tari Merak")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Tambah Jasa Baru" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tambah Layanan Baru" }));
     const dialog = await screen.findByRole("dialog");
 
     fireEvent.click(within(dialog).getByRole("button", { name: /Musik/i }));
-    fireEvent.input(within(dialog).getByLabelText("Nama Jasa"), {
+    fireEvent.input(within(dialog).getByLabelText("Nama Layanan"), {
       target: { value: "Ansambel Angklung" },
     });
 
     // 1. Validasi Harga Minimum kosong / tidak valid
-    fireEvent.click(within(dialog).getByText("Simpan Jasa"));
+    fireEvent.click(within(dialog).getByText("Simpan Layanan"));
     expect(
       within(dialog).getByText("Tolong masukkan nominal harga minimum.")
     ).toBeTruthy();
@@ -266,7 +266,7 @@ describe("Internal Katalog Jasa (/internal/jasa)", () => {
     });
 
     // 2. Validasi Harga Maksimum kosong / tidak valid
-    fireEvent.click(within(dialog).getByText("Simpan Jasa"));
+    fireEvent.click(within(dialog).getByText("Simpan Layanan"));
     expect(
       within(dialog).getByText("Tolong masukkan nominal harga maksimum.")
     ).toBeTruthy();
@@ -277,7 +277,7 @@ describe("Internal Katalog Jasa (/internal/jasa)", () => {
     });
 
     // 3. Validasi Durasi kosong / tidak valid
-    fireEvent.click(within(dialog).getByText("Simpan Jasa"));
+    fireEvent.click(within(dialog).getByText("Simpan Layanan"));
     expect(
       within(dialog).getByText(
         "Tolong isi durasi pertunjukan (menit) terlebih dahulu."
@@ -289,7 +289,7 @@ describe("Internal Katalog Jasa (/internal/jasa)", () => {
     renderHalaman();
     expect(await screen.findByText("Tari Merak")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Tambah Jasa Baru" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tambah Layanan Baru" }));
     const dialog = await screen.findByRole("dialog");
 
     const btnOpening = within(dialog).getByRole("button", { name: "Opening" });
@@ -338,10 +338,10 @@ describe("Internal Katalog Jasa (/internal/jasa)", () => {
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("Ubah Info · Tari Merak")).toBeTruthy();
 
-    fireEvent.input(within(dialog).getByLabelText("Nama Jasa"), {
+    fireEvent.input(within(dialog).getByLabelText("Nama Layanan"), {
       target: { value: "Tari Merak Sunda" },
     });
-    fireEvent.click(within(dialog).getByText("Simpan Jasa"));
+    fireEvent.click(within(dialog).getByText("Simpan Layanan"));
 
     await waitFor(() =>
       expect(updateJasa).toHaveBeenCalledWith(

@@ -19,7 +19,7 @@ export async function getKontak() {
  * jasa = isi untuk {jasa} di template; tombol umum (tanpa jasa tertentu) memakai "jasa LISTRA".
  * null bila nomor WhatsApp belum diisi.
  */
-export function linkWhatsApp(kontak, jasa = "jasa LISTRA") {
+export function linkWhatsApp(kontak, jasa = "layanan LISTRA") {
   const nomor = String(kontak?.nomor_wa ?? "").replace(/\D/g, "");
   if (!nomor) return null;
   const template = kontak.template_pesan || TEMPLATE_BAWAAN;

@@ -28,7 +28,7 @@ export default function Katalog() {
   const [selected, setSelected] = createSignal(TANPA_FILTER);
   // panel filter di HP: tertutup dulu agar daftar jasa langsung terlihat
   const [filterTerbuka, setFilterTerbuka] = createSignal(false);
-  useJudulHalaman(() => "Jasa");
+  useJudulHalaman(() => "Layanan");
 
   const servicesList = () => (services.error ? [] : services() || []);
 
@@ -57,7 +57,7 @@ export default function Katalog() {
 
   return (
     <>
-      <CustomHeader pageName="Jasa LISTRA">
+      <CustomHeader pageName="Layanan LISTRA">
         <p>Pertunjukan LISTRA sendiri dan penampilan di acara klien.</p>
         <p>Tari bisa diiringi live music, dan pemain musik juga bisa dipesan tanpa tari. Rincian dibahas lewat WhatsApp.</p>
       </CustomHeader>
@@ -86,16 +86,16 @@ export default function Katalog() {
 
         <section aria-labelledby="judul-daftar-jasa" className="min-w-0">
           <h2 id="judul-daftar-jasa" className="sr-only">
-            Daftar jasa
+            Daftar layanan
           </h2>
           {/* Switch = hanya satu keadaan yang tampil; error dicek dulu karena membaca services() yang gagal melempar error */}
           <Switch>
             <Match when={services.loading}>
-              <p className="py-12 text-center text-sm text-[#685856]">Memuat jasa...</p>
+              <p className="py-12 text-center text-sm text-[#685856]">Memuat layanan...</p>
             </Match>
             <Match when={services.error}>
               <div className="py-12 text-center">
-                <p className="text-sm text-[#685856]">Katalog jasa belum bisa dimuat.</p>
+                <p className="text-sm text-[#685856]">Katalog layanan belum bisa dimuat.</p>
                 <button
                   type="button"
                   onClick={refetch}
@@ -106,13 +106,13 @@ export default function Katalog() {
               </div>
             </Match>
             <Match when={services()?.length === 0}>
-              <p className="py-12 text-center text-sm text-[#685856]">Belum ada jasa.</p>
+              <p className="py-12 text-center text-sm text-[#685856]">Belum ada layanan.</p>
             </Match>
             <Match when={services()}>
               <div className="mb-3 flex min-h-11 items-center justify-between gap-3">
                 {/* aria-live = pembaca layar membacakan jumlah baru setiap filter diubah */}
                 <p className="text-sm text-[#685856]" aria-live="polite">
-                  {filteredServices().length} jasa
+                  {filteredServices().length} layanan
                 </p>
                 <Show when={jumlahFilter() > 0}>
                   <button
@@ -128,7 +128,7 @@ export default function Katalog() {
                 when={filteredServices().length > 0}
                 fallback={
                   <p className="rounded-xl border border-[#f0dedf] bg-white p-6 text-center text-sm text-[#685856]">
-                    Tidak ada jasa yang cocok dengan filter ini.
+                    Tidak ada layanan yang cocok dengan filter ini.
                   </p>
                 }
               >

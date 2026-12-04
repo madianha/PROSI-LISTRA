@@ -54,21 +54,21 @@ describe("EventWizard", () => {
     fireEvent.click(daftarPj);
     klik(/Lanjut/);
 
-    // 3. Hari & Jasa: satu baris kosong per hari
+    // 3. Hari & Layanan: satu baris kosong per hari
     const hari1 = screen.getByRole("region", { name: "Hari 1" });
     fireEvent.input(within(hari1).getByLabelText("Jam mulai"), { target: { value: "16:00" } });
     fireEvent.input(within(hari1).getByLabelText("Jam selesai"), { target: { value: "18:00" } });
-    fireEvent.click(within(hari1).getByRole("button", { name: /Pilih jasa/ }));
+    fireEvent.click(within(hari1).getByRole("button", { name: /Pilih layanan/ }));
     fireEvent.click(await within(hari1).findByRole("button", { name: /Tari Jaipong/ }));
     // hari 2 dikosongkan = tidak dicatat
     const hari2 = screen.getByRole("region", { name: "Hari 2" });
     fireEvent.click(within(hari2).getByRole("button", { name: /Hapus kegiatan/ }));
     klik(/Lanjut/);
 
-    // 4. Performer: yang menguasai jasa ditandai; non-anggota ditambah lewat nama
+    // 4. Performer: yang menguasai layanan ditandai; non-anggota ditambah lewat nama
     const kartu = screen.getByRole("region", { name: "Performer Tari Jaipong" });
     fireEvent.click(within(kartu).getByRole("button", { name: /^Performer$/ }));
-    expect(within(kartu).getByText("Menguasai jasa ini")).toBeTruthy();
+    expect(within(kartu).getByText("Menguasai layanan ini")).toBeTruthy();
     fireEvent.click(within(kartu).getByLabelText(/^Anggota/));
     fireEvent.click(within(kartu).getByRole("button", { name: /Performer non-anggota/ }));
     fireEvent.input(within(kartu).getByLabelText("Nama performer non-anggota"), { target: { value: "Rina" } });
@@ -111,11 +111,11 @@ describe("EventWizard", () => {
 
     fireEvent.input(screen.getByLabelText("Jam mulai"), { target: { value: "10:00" } });
     fireEvent.input(screen.getByLabelText("Jam selesai"), { target: { value: "12:00" } });
-    klik(/Pilih jasa/);
+    klik(/Pilih layanan/);
     fireEvent.click(await screen.findByRole("button", { name: /Tari Jaipong/ }));
     expect(screen.getByLabelText(/Tidak spesifik/).checked).toBe(true);
     klik(/Lanjut/);
-    expect(screen.getByText(/Tidak ada jasa yang perlu performer/)).toBeTruthy();
+    expect(screen.getByText(/Tidak ada layanan yang perlu performer/)).toBeTruthy();
 
     klik("Simpan event");
     await waitFor(() => expect(onSimpan).toHaveBeenCalled());

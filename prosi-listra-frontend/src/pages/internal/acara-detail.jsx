@@ -175,7 +175,7 @@ export default function InternalAcaraDetail() {
                 <div>
                   <dt className="text-xs font-semibold text-[#685856]">Kecukupan performer</dt>
                   <dd className="mt-0.5">
-                    <Show when={a().kecukupan.dibutuhkan > 0} fallback={<span className="text-[#685856]">Tidak ada jasa yang perlu performer</span>}>
+                    <Show when={a().kecukupan.dibutuhkan > 0} fallback={<span className="text-[#685856]">Tidak ada layanan yang perlu performer</span>}>
                       <WarnaKecukupan kecukupan={a().kecukupan} />
                     </Show>
                   </dd>
@@ -201,7 +201,7 @@ export default function InternalAcaraDetail() {
                                       {formatJam(r.jam_mulai)}–{formatJam(r.jam_selesai)}
                                     </span>
                                     {" · "}
-                                    <Show when={r.jasa} fallback={<span className="text-[#685856]">Tanpa jasa</span>}>
+                                    <Show when={r.jasa} fallback={<span className="text-[#685856]">Tanpa layanan</span>}>
                                       {r.jasa.nama}
                                       <span className="text-[#685856]">
                                         {" "}

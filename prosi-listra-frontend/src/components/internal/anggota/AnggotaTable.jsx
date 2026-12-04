@@ -11,7 +11,7 @@ export default function AnggotaTable(props) {
           <tr>
             <th class="px-4 py-3.5">Nama & Email</th>
             <th class="px-4 py-3.5">NPM</th>
-            <th class="px-4 py-3.5">Angkatan</th>
+            <th class="px-4 py-3.5">Angkatan UNPAR</th>
             <th class="px-4 py-3.5 text-center">Peran & Jabatan</th>
             <th class="px-4 py-3.5">Spesialisasi</th>
             <th class="px-4 py-3.5">Status</th>

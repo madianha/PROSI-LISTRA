@@ -49,11 +49,11 @@ describe("Navbar publik", () => {
     await waitFor(() => expect(bar().dataset.tembus).toBe("true"));
   });
 
-  it("menu HP dibuka di Beranda lalu pilih Jasa: menu tertutup, tetap marun", async () => {
+  it("menu HP dibuka di Beranda lalu pilih Layanan: menu tertutup, tetap marun", async () => {
     renderRoute(Navbar, { path: "*", url: "/" });
     fireEvent.click(screen.getByRole("button", { name: "Buka menu" }));
     // [1] = tautan di menu HP
-    fireEvent.click(screen.getAllByRole("link", { name: "Jasa" })[1]);
+    fireEvent.click(screen.getAllByRole("link", { name: "Layanan" })[1]);
     await waitFor(() => expect(screen.getByRole("button", { name: "Buka menu" })).toBeTruthy());
     expect(bar().dataset.tembus).toBe("false");
   });

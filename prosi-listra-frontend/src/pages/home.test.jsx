@@ -65,7 +65,7 @@ describe("Halaman Home: Berita Terbaru", () => {
     renderRoute(Home);
 
     expect(await screen.findByText("Berita belum bisa dimuat.")).toBeTruthy();
-    expect(screen.getByText("Jasa Pilihan")).toBeTruthy();
+    expect(screen.getByText("Layanan Pilihan")).toBeTruthy();
   });
 });
 
@@ -102,7 +102,7 @@ describe("Halaman Home: video & foto penampilan LISTRA", () => {
 });
 
 describe("Halaman Home: Hubungi Kami", () => {
-  const LINK_WA = "https://wa.me/628123456789?text=Halo%20Humas%20LISTRA%2C%20saya%20tertarik%20dengan%20jasa%20LISTRA.";
+  const LINK_WA = "https://wa.me/628123456789?text=Halo%20Humas%20LISTRA%2C%20saya%20tertarik%20dengan%20layanan%20LISTRA.";
 
   // tombol Hubungi Kami dan footer ada di PublicLayout, jadi Beranda dirender di dalamnya
   it("tombol Hubungi Kami dan link WhatsApp Humas di footer membuka WhatsApp, bukan /jadwal", async () => {

@@ -68,7 +68,7 @@ describe("Dashboard", () => {
     // rincian = kotak per kategori (angka + nama), bukan satu baris teks
     const kotak = (nama) => within(within(ringkasan).getByRole("list", { name: nama })).getAllByRole("listitem").map((li) => li.textContent);
     expect(kotak("Rincian Event")).toEqual(["7 Job External", "2 Acara LISTRA", "1 Dibatalkan"]);
-    expect(kotak("Rincian Pentas jasa")).toEqual(["11 Tari", "7 Musik"]);
+    expect(kotak("Rincian Pentas layanan")).toEqual(["11 Tari", "7 Musik"]);
     expect(within(bagian("Anggota")).getByText("Rina Oktaviani")).toBeTruthy();
     expect(within(bagian("Testimoni")).getByText("Masuk di rentang ini: Menunggu 1 · Disetujui 4 · Ditolak 1")).toBeTruthy();
     const link = within(bagian("Rekap event")).getByRole("link", { name: "Festival Budaya Kota Bandung" });
@@ -101,7 +101,7 @@ describe("Dashboard", () => {
     for (const nama of ["30 hari terakhir", "1 tahun terakhir", "Semua data"]) {
       expect(screen.getByRole("button", { name: nama }).getAttribute("aria-pressed")).toBe("false");
     }
-    const tombolJasa = () => within(bagian("Jasa")).getByRole("button", { name: "Unduh PDF" });
+    const tombolJasa = () => within(bagian("Layanan")).getByRole("button", { name: "Unduh PDF" });
     await waitFor(() => expect(tombolJasa().disabled).toBe(false));
     fireEvent.click(tombolJasa());
     await waitFor(() =>
@@ -209,13 +209,13 @@ describe("Dashboard", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Semua data" }));
     await waitFor(() => expect(getDashboard).toHaveBeenCalledTimes(2));
-    const tombol = within(bagian("Jasa")).getByRole("button", { name: "Unduh PDF" });
+    const tombol = within(bagian("Layanan")).getByRole("button", { name: "Unduh PDF" });
     expect(tombol.disabled).toBe(true);
     fireEvent.click(tombol);
     expect(unduhPdfBagian).not.toHaveBeenCalled();
 
     selesai({ ...DATA, rentang: { dari: null, sampai: null } });
-    await waitFor(() => expect(within(bagian("Jasa")).getByRole("button", { name: "Unduh PDF" }).disabled).toBe(false));
+    await waitFor(() => expect(within(bagian("Layanan")).getByRole("button", { name: "Unduh PDF" }).disabled).toBe(false));
   });
 
   it("gagal memuat: pesan + Coba lagi memanggil ulang", async () => {
@@ -249,7 +249,7 @@ describe("Dashboard", () => {
     tampilkan();
     await screen.findByText("14 / 16");
 
-    fireEvent.click(within(bagian("Jasa")).getByRole("button", { name: "Unduh PDF" }));
+    fireEvent.click(within(bagian("Layanan")).getByRole("button", { name: "Unduh PDF" }));
 
     await waitFor(() =>
       expect(unduhPdfBagian).toHaveBeenCalledWith("jasa", DATA, {
@@ -305,7 +305,7 @@ describe("Dashboard", () => {
     tampilkan();
     await screen.findByText("14 / 16");
 
-    const jasa = bagian("Jasa");
+    const jasa = bagian("Layanan");
     expect(within(jasa).getByRole("columnheader", { name: "Anggota menguasai" })).toBeTruthy();
     expect(within(jasa).getByText("2").className).toContain("text-red-700");
     expect(within(jasa).getByText(KETERANGAN_JASA)).toBeTruthy();

@@ -351,7 +351,7 @@ export default function InternalAnggota() {
           <div class="flex items-end gap-2">
             <div class="flex-1">
               <label class="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#685856]">
-                Angkatan
+                Angkatan UNPAR
               </label>
               <div class="relative">
                 <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[#a89a98]">

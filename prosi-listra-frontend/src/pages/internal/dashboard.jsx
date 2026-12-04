@@ -272,7 +272,7 @@ export default function InternalDashboard() {
                 />
                 <Kartu
                   class="col-span-2 sm:col-span-1"
-                  judul="Pentas jasa"
+                  judul="Pentas layanan"
                   angka={data().ringkasan.pentas.total}
                   kotak={[
                     { angka: data().ringkasan.pentas.tari, label: "Tari", warna: KOTAK_NETRAL },
@@ -285,14 +285,13 @@ export default function InternalDashboard() {
                   rincian={t().jumlah_berating ? `dari ${t().jumlah_berating} testimoni` : "Belum ada testimoni berating"}
                 />
                 <Kartu
-                  judul="Anggota tampil"
+                  judul="Anggota Aktif"
                   angka={`${data().ringkasan.anggota.tampil} / ${data().ringkasan.anggota.aktif}`}
-                  rincian="anggota aktif"
                 />
               </div>
             </Bagian>
 
-            <Bagian judul="Jasa" memuat={data.loading} kosong={data().jasa.length === 0} onUnduh={() => unduhBagian("jasa")}>
+            <Bagian judul="Layanan" memuat={data.loading} kosong={data().jasa.length === 0} onUnduh={() => unduhBagian("jasa")}>
               <Tabel kolom={KOLOM_JASA} data={data().jasa} />
               <p className="mt-2 text-xs text-[#685856]">{KETERANGAN_JASA}</p>
             </Bagian>

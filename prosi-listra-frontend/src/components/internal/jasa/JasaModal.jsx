@@ -213,7 +213,7 @@ export default function JasaModal(props) {
               >
                 {props.editingItem
                   ? `Ubah Info · ${props.editingItem.nama}`
-                  : "Tambah Jasa Baru"}
+                  : "Tambah Layanan Baru"}
               </h2>
               <button
                 type="button"
@@ -247,7 +247,7 @@ export default function JasaModal(props) {
               <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
                   <span id={jenisId} class={LABEL}>
-                    Jenis Jasa
+                    Jenis Layanan
                   </span>
                   <Segmented
                     labelledBy={jenisId}
@@ -297,7 +297,7 @@ export default function JasaModal(props) {
               >
                 <div>
                   <label for="jasa-nama" class={LABEL}>
-                    Nama Jasa
+                    Nama Layanan
                   </label>
                   <input
                     id="jasa-nama"
@@ -566,7 +566,7 @@ export default function JasaModal(props) {
                     Tampilkan di katalog publik
                   </span>
                   <span id={publikHintId} class="mt-0.5 block text-xs text-[#8A7F78]">
-                    Jika dimatikan, jasa tetap tersimpan tetapi tidak terlihat pengunjung.
+                    Jika dimatikan, layanan tetap tersimpan tetapi tidak terlihat pengunjung.
                   </span>
                 </span>
                 <input
@@ -602,7 +602,7 @@ export default function JasaModal(props) {
                 disabled={busy()}
                 class="inline-flex h-10 cursor-pointer items-center justify-center rounded-lg bg-[#6E1B27] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#58141E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6E1B27] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {props.isSubmitting ? "Menyimpan..." : "Simpan Jasa"}
+                {props.isSubmitting ? "Menyimpan..." : "Simpan Layanan"}
               </button>
             </div>
           </div>

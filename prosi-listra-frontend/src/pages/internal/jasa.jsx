@@ -101,7 +101,7 @@ function JasaThumbnail(props) {
     >
       <img
         src={src()}
-        alt={props.item?.nama || "Foto sampul jasa"}
+        alt={props.item?.nama || "Foto sampul layanan"}
         width="64"
         height="64"
         loading="lazy"
@@ -120,7 +120,7 @@ function JasaThumbnail(props) {
         href={mediaUrl()}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`Putar media ${props.item?.nama || "jasa"}`}
+        aria-label={`Putar media ${props.item?.nama || "layanan"}`}
         title="Buka tautan media di tab baru"
         class={`group ${frameClass()} cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A0E17]`}
       >
@@ -139,7 +139,7 @@ function JasaThumbnail(props) {
 }
 
 export default function InternalJasa() {
-  useJudulHalaman(() => "Katalog Jasa");
+  useJudulHalaman(() => "Katalog Layanan");
 
   const [search, setSearch] = createSignal("");
   const [debouncedSearch, setDebouncedSearch] = createSignal("");
@@ -275,12 +275,12 @@ export default function InternalJasa() {
     const nama = String(data.nama || "").trim();
 
     if (!nama) {
-      setFormError("Nama jasa wajib diisi.");
+      setFormError("Nama layanan wajib diisi.");
       return;
     }
 
     if (tipe_jasa === "tari" && !data.id_provinsi) {
-      setFormError("Asal provinsi wajib dipilih untuk jasa Tari.");
+      setFormError("Asal provinsi wajib dipilih untuk layanan Tari.");
       return;
     }
 
@@ -367,7 +367,7 @@ export default function InternalJasa() {
       }
       closeFormModal();
     } catch (err) {
-      setFormError(err?.message || "Gagal menyimpan data jasa.");
+      setFormError(err?.message || "Gagal menyimpan data layanan.");
     } finally {
       setIsSubmitting(false);
     }
@@ -386,7 +386,7 @@ export default function InternalJasa() {
       );
       setNonaktifkanTarget(null);
     } catch (err) {
-      setGlobalError(err?.message || "Gagal menonaktifkan jasa.");
+      setGlobalError(err?.message || "Gagal menonaktifkan layanan.");
     } finally {
       setUpdatingStatusId(null);
     }
@@ -404,7 +404,7 @@ export default function InternalJasa() {
           : []
       );
     } catch (err) {
-      setGlobalError(err?.message || "Gagal mengaktifkan jasa.");
+      setGlobalError(err?.message || "Gagal mengaktifkan layanan.");
     } finally {
       setUpdatingStatusId(null);
     }
@@ -435,7 +435,7 @@ export default function InternalJasa() {
       <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div class="min-w-0">
           <h1 class="font-serif text-[28px] font-bold leading-tight text-[#4A0E17] sm:text-[32px]">
-            Katalog Jasa
+            Katalog Layanan
           </h1>
           <p class="mt-1.5 max-w-xl text-sm font-medium leading-relaxed text-[#4A433E]">
             Kelola daftar pertunjukan tari dan musik untuk katalog publik LISTRA
@@ -447,7 +447,7 @@ export default function InternalJasa() {
           class="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 self-start rounded-lg bg-[#4A0E17] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#5E1520] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A0E17] sm:self-auto"
         >
           <IconPlus size={16} />
-          <span>Tambah Jasa Baru</span>
+          <span>Tambah Layanan Baru</span>
         </button>
       </header>
 
@@ -469,8 +469,8 @@ export default function InternalJasa() {
           </span>
           <input
             type="search"
-            aria-label="Cari nama jasa atau asal provinsi"
-            placeholder="Cari nama jasa atau asal provinsi..."
+            aria-label="Cari nama layanan atau asal provinsi"
+            placeholder="Cari nama layanan atau asal provinsi..."
             value={search()}
             onInput={(e) => handleSearchInput(e.currentTarget.value)}
             class="h-10 w-full rounded-lg border border-[#E8E0D8] bg-white pl-10 pr-4 text-[13px] text-[#2B1418] transition-colors placeholder:text-[#9A8E86] hover:border-[#C9B8A8] focus:border-[#4A0E17] focus:outline-none focus:ring-2 focus:ring-[#4A0E17]/15"
@@ -480,7 +480,7 @@ export default function InternalJasa() {
         <div class="flex items-center justify-between gap-3 md:justify-end">
           <div
             role="group"
-            aria-label="Filter kategori jasa"
+            aria-label="Filter kategori layanan"
             class="inline-flex items-center gap-0.5 rounded-lg border border-[#E8E0D8] bg-white p-1"
           >
             <For each={FILTER_CATEGORIES}>
@@ -507,7 +507,7 @@ export default function InternalJasa() {
             aria-live="polite"
             class="inline-flex h-8 items-center whitespace-nowrap rounded-md border border-[#E8E0D8] bg-white px-3 text-xs font-semibold tabular-nums text-[#8C6239]"
           >
-            {`${filteredJasa().length} Jasa`}
+            {`${filteredJasa().length} Layanan`}
           </span>
         </div>
       </div>
@@ -517,14 +517,14 @@ export default function InternalJasa() {
         <Switch>
           <Match when={jasaResource.loading && !jasaResource()}>
             <p class="rounded-xl border border-dashed border-[#E8E0D8] px-6 py-14 text-center text-[13px] text-[#6B5F58]">
-              Memuat katalog jasa...
+              Memuat katalog layanan...
             </p>
           </Match>
 
           <Match when={jasaResource.error && !jasaResource()}>
             <div class="rounded-xl border border-dashed border-[#E8E0D8] px-6 py-14 text-center">
               <p class="text-[13px] text-[#6B5F58]">
-                Gagal memuat katalog jasa dari server. Periksa koneksi lalu muat ulang.
+                Gagal memuat katalog layanan dari server. Periksa koneksi lalu muat ulang.
               </p>
               <button
                 type="button"
@@ -539,10 +539,10 @@ export default function InternalJasa() {
           <Match when={filteredJasa().length === 0}>
             <div class="rounded-xl border border-dashed border-[#E8E0D8] px-6 py-14 text-center">
               <p class="text-[13px] text-[#6B5F58]">
-                Tidak ada jasa yang cocok dengan pencarian atau filter.
+                Tidak ada layanan yang cocok dengan pencarian atau filter.
               </p>
               <button type="button" onClick={resetFilter} class={`${secondaryBtn} mt-4`}>
-                Tampilkan semua jasa
+                Tampilkan semua layanan
               </button>
             </div>
           </Match>

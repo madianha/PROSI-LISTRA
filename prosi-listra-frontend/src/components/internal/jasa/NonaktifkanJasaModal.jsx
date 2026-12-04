@@ -66,7 +66,7 @@ export default function NonaktifkanJasaModal(props) {
                   dari katalog publik?
                 </p>
                 <p class="mt-2 text-xs leading-relaxed text-[#8A7F78]">
-                  Data jasa tetap tersimpan dan dapat diaktifkan kembali kapan saja.
+                  Data layanan tetap tersimpan dan dapat diaktifkan kembali kapan saja.
                 </p>
               </div>
 

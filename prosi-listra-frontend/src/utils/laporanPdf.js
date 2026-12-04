@@ -26,7 +26,7 @@ const ABU = [104, 88, 86];
 const MERAH = [185, 28, 28]; // = text-red-700 di layar
 const TEPI = 14; // margin kiri/kanan (mm)
 
-const JUDUL = { ringkasan: "Ringkasan", jasa: "Jasa", anggota: "Anggota", testimoni: "Testimoni", "rekap-event": "Rekap event" };
+const JUDUL = { ringkasan: "Ringkasan", jasa: "Layanan", anggota: "Anggota", testimoni: "Testimoni", "rekap-event": "Rekap event" };
 const LANDSCAPE = new Set(["jasa", "anggota", "rekap-event"]);
 
 const GAYA_TABEL = {
@@ -144,7 +144,7 @@ function isiRingkasan(doc, y, d) {
     ["Bagian", "Angka", "Rincian"],
     [
       ["Event", String(event.total), `Job External ${event.job_external} · Acara LISTRA ${event.listra} · Dibatalkan ${event.dibatalkan}`],
-      ["Pentas jasa", String(pentas.total), `Tari ${pentas.tari} · Musik ${pentas.musik}`],
+      ["Pentas layanan", String(pentas.total), `Tari ${pentas.tari} · Musik ${pentas.musik}`],
       ["Rating", formatRating(t.rata_rata), t.jumlah_berating ? `dari ${t.jumlah_berating} testimoni` : "Belum ada testimoni berating"],
       ["Anggota tampil", `${anggota.tampil} / ${anggota.aktif}`, "anggota aktif"],
     ],
@@ -203,7 +203,7 @@ export async function buatPdfEvent(acara) {
       y = 20;
     }
     y = paragraf(doc, hari.judul, y, { tebal: true });
-    y = tabel(doc, y - 2, ["Jam", "Jasa", "Performer", "Kecukupan"], hari.baris, { columnStyles: KOLOM_HARI });
+    y = tabel(doc, y - 2, ["Jam", "Layanan", "Performer", "Kecukupan"], hari.baris, { columnStyles: KOLOM_HARI });
   }
   footer(doc);
   return doc;

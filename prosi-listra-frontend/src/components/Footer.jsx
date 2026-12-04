@@ -5,7 +5,7 @@ import logoUnpar from "../img/Logo-UNPAR.png";
 
 const NAVIGASI = [
   { href: "/", label: "Beranda" },
-  { href: "/jasa", label: "Jasa" },
+  { href: "/jasa", label: "Layanan" },
   { href: "/jadwal", label: "Jadwal Acara" },
   { href: "/berita", label: "Berita" },
   { href: "/testimoni", label: "Testimoni" },

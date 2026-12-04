@@ -71,20 +71,20 @@ beforeEach(() => {
 });
 
 describe("PDF per section", () => {
-  it("Jasa: landscape, tabel memakai KOLOM_JASA, baris rentang, nama file mengikuti rentang", async () => {
+  it("Layanan: landscape, tabel memakai KOLOM_JASA, baris rentang, nama file mengikuti rentang", async () => {
     await unduhPdfBagian("jasa", dashboard, PILIHAN_30);
 
     expect(jsPDF).toHaveBeenCalledWith(expect.objectContaining({ orientation: "landscape", format: "a4" }));
     const [, opsi] = autoTable.mock.calls[0];
-    expect(opsi.head).toEqual([["Jasa", "Jenis", "Dipentaskan", "Anggota tampil", "Anggota menguasai", "Min. performer"]]);
+    expect(opsi.head).toEqual([["Layanan", "Jenis", "Dipentaskan", "Anggota tampil", "Anggota menguasai", "Min. performer"]]);
     expect(opsi.body).toEqual(isiTabel(KOLOM_JASA, dashboard.jasa));
     expect(opsi.headStyles.fillColor).toEqual([57, 0, 10]);
-    expect(semuaTeks()).toContain("Jasa");
+    expect(semuaTeks()).toContain("Layanan");
     expect(semuaTeks()).toContain("30 hari terakhir · 30 Okt – 28 Nov 2026");
-    expect(doc.save).toHaveBeenCalledWith("listra-jasa-2026-10-30_2026-11-28.pdf");
+    expect(doc.save).toHaveBeenCalledWith("listra-layanan-2026-10-30_2026-11-28.pdf");
   });
 
-  it("Jasa: sel Anggota menguasai yang kurang ditulis merah tebal seperti di layar; keterangan di bawah tabel", async () => {
+  it("Layanan: sel Anggota menguasai yang kurang ditulis merah tebal seperti di layar; keterangan di bawah tabel", async () => {
     await unduhPdfBagian("jasa", dashboard, PILIHAN_30);
 
     const [, opsi] = autoTable.mock.calls[0];
@@ -102,7 +102,7 @@ describe("PDF per section", () => {
     await unduhPdfBagian("jasa", dashboard, { label: null, rentang: { dari: "2026-11-01", sampai: "2026-11-20" } });
 
     expect(semuaTeks()).toContain("1–20 Nov 2026");
-    expect(doc.save).toHaveBeenCalledWith("listra-jasa-2026-11-01_2026-11-20.pdf");
+    expect(doc.save).toHaveBeenCalledWith("listra-layanan-2026-11-01_2026-11-20.pdf");
   });
 
   it("semua data: baris rentang 'Semua data', nama file -semua", async () => {
@@ -191,7 +191,7 @@ describe("PDF per event", () => {
     expect(semuaTeks()).toContain("Resepsi Pernikahan Keluarga Wijaya");
     const tabelHari = autoTable.mock.calls.filter(([, opsi]) => opsi.head);
     expect(tabelHari).toHaveLength(2);
-    expect(tabelHari[0][1].head).toEqual([["Jam", "Jasa", "Performer", "Kecukupan"]]);
+    expect(tabelHari[0][1].head).toEqual([["Jam", "Layanan", "Performer", "Kecukupan"]]);
     expect(semuaTeks()).toEqual(expect.arrayContaining(["Hari 1 · Sab, 12 Des 2026", "Hari 2 · Min, 13 Des 2026", "Keluarga Wijaya"]));
     expect(semuaTeks().some((t) => t.includes("terakhir") || t === "Semua data")).toBe(false);
     expect(doc.save).toHaveBeenCalledWith("listra-event-5.pdf");

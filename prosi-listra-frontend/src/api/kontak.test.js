@@ -18,9 +18,9 @@ describe("linkWhatsApp", () => {
     );
   });
 
-  it("tanpa jasa (tombol Hubungi Kami): {jasa} diisi 'jasa LISTRA'", () => {
+  it("tanpa jasa (tombol Hubungi Kami): {jasa} diisi 'layanan LISTRA'", () => {
     expect(linkWhatsApp(kontak)).toBe(
-      "https://wa.me/628123456789?text=Halo%20Humas%20LISTRA%2C%20saya%20tertarik%20dengan%20jasa%20LISTRA.",
+      "https://wa.me/628123456789?text=Halo%20Humas%20LISTRA%2C%20saya%20tertarik%20dengan%20layanan%20LISTRA.",
     );
   });
 

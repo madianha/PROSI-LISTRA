@@ -174,7 +174,7 @@ describe("Menu HP panel internal", () => {
     expect(within(menu).getAllByRole("link").map((a) => a.textContent.trim())).toEqual([
       "Dashboard",
       "Kalender Event",
-      "Katalog Jasa",
+      "Katalog Layanan",
       "Alat Musik",
       "Anggota",
       "Kelola Berita",

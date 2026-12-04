@@ -9,7 +9,7 @@ const MENU = [
   { href: "/internal/kalender", label: "Kalender Event" },
   {
     href: "/internal/jasa",
-    label: "Katalog Jasa",
+    label: "Katalog Layanan",
     aktif: (path) => path.startsWith("/internal/jasa") || path.startsWith("/internal/katalog"),
   },
   { href: "/internal/alat-musik", label: "Alat Musik" },

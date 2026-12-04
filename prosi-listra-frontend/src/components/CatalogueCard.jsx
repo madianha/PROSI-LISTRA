@@ -27,7 +27,7 @@ export function RentangHarga(props) {
 }
 
 /** "tari" -> "Tari" */
-export const namaTipeJasa = (tipe) => (tipe ? tipe.charAt(0).toUpperCase() + tipe.slice(1).toLowerCase() : "Jasa");
+export const namaTipeJasa = (tipe) => (tipe ? tipe.charAt(0).toUpperCase() + tipe.slice(1).toLowerCase() : "Layanan");
 
 /**
  * Kartu jasa di Beranda dan halaman Jasa. props = satu baris dari /api/jasa.

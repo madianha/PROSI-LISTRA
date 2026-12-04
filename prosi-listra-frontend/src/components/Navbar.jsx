@@ -9,7 +9,7 @@ import logoUnpar from "../img/Logo-UNPAR.png";
 // end = Beranda hanya aktif di alamat "/" persis; menu lain tetap aktif di halaman detailnya (mis. /jasa/5)
 const MENU = [
   { href: "/", label: "Beranda", end: true },
-  { href: "/jasa", label: "Jasa" },
+  { href: "/jasa", label: "Layanan" },
   { href: "/jadwal", label: "Jadwal Acara" },
   { href: "/berita", label: "Berita" },
   { href: "/testimoni", label: "Testimoni" },

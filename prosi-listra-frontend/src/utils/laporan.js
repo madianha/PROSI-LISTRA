@@ -55,17 +55,17 @@ export const LABEL_PERAN = {
 
 const JENIS_JASA = { tari: "Tari", musik: "Musik" };
 
-/** Nama jasa unik di sebuah event, dipisah koma; "Tanpa jasa" bila tidak ada. */
+/** Nama layanan unik di sebuah event, dipisah koma; "Tanpa layanan" bila tidak ada. */
 function daftarJasa(acara) {
   const nama = [...new Set(acara.acara_jasa.filter((r) => r.jasa).map((r) => r.jasa.nama))];
-  return nama.length ? nama.join(", ") : "Tanpa jasa";
+  return nama.length ? nama.join(", ") : "Tanpa layanan";
 }
 
 // Kolom tabel: { judul, isi(baris) -> teks }, ditambah bila perlu:
 // kurang(baris) -> true = angka merah tebal (layar dan PDF);
 // tautan(baris) -> alamat = isi sel jadi link (hanya di layar; PDF tetap teks).
 export const KOLOM_JASA = [
-  { judul: "Jasa", isi: (j) => (j.is_aktif ? j.nama : `${j.nama} (nonaktif)`) },
+  { judul: "Layanan", isi: (j) => (j.is_aktif ? j.nama : `${j.nama} (nonaktif)`) },
   { judul: "Jenis", isi: (j) => JENIS_JASA[j.tipe_jasa] ?? j.tipe_jasa },
   { judul: "Dipentaskan", isi: (j) => String(j.dipentaskan) },
   { judul: "Anggota tampil", isi: (j) => String(j.anggota_tampil) },
@@ -73,9 +73,9 @@ export const KOLOM_JASA = [
   { judul: "Min. performer", isi: (j) => String(j.min_performer) },
 ];
 
-/** Keterangan di bawah tabel Jasa (layar dan PDF). */
+/** Keterangan di bawah tabel Layanan (layar dan PDF). */
 export const KETERANGAN_JASA =
-  "Anggota menguasai = anggota aktif yang punya jasa ini di Spesialisasi. Angka merah = kurang dari Min. performer.";
+  "Anggota menguasai = anggota aktif yang punya layanan ini di Spesialisasi. Angka merah = kurang dari Min. performer.";
 
 export const KOLOM_ANGGOTA = [
   { judul: "Nama", isi: (a) => a.nama },
@@ -91,7 +91,7 @@ export const KOLOM_REKAP = [
   { judul: "Event", isi: (a) => a.nama_acara, tautan: (a) => `/internal/kalender/${a.id_acara}` },
   { judul: "Jenis", isi: (a) => NAMA_TIPE[a.tipe_acara] ?? a.tipe_acara },
   { judul: "Klien", isi: (a) => a.nama_klien || "-" },
-  { judul: "Jasa", isi: daftarJasa },
+  { judul: "Layanan", isi: daftarJasa },
   { judul: "Performer", isi: (a) => (a.status === "dibatalkan" ? "-" : teksKecukupan(a.kecukupan ?? {}) ?? "-") },
   { judul: "Status", isi: (a) => (a.status === "dibatalkan" ? "Dibatalkan" : "Aktif") },
 ];
@@ -101,9 +101,10 @@ export function isiTabel(kolom, data) {
   return data.map((baris) => kolom.map((k) => k.isi(baris)));
 }
 
-/** "listra-jasa-2026-10-30_2026-11-28.pdf" / "listra-jasa-semua.pdf" */
+/** "listra-layanan-2026-10-30_2026-11-28.pdf" / "listra-layanan-semua.pdf" */
 export function namaFilePdf(bagian, { dari, sampai } = {}) {
-  return dari && sampai ? `listra-${bagian}-${dari}_${sampai}.pdf` : `listra-${bagian}-semua.pdf`;
+  const nama = bagian === "jasa" ? "layanan" : bagian;
+  return dari && sampai ? `listra-${nama}-${dari}_${sampai}.pdf` : `listra-${nama}-semua.pdf`;
 }
 
 export function namaFilePdfEvent(idAcara) {
@@ -119,7 +120,7 @@ export function infoEvent(acara) {
     ["Penanggung Jawab", acara.acara_pj.length ? acara.acara_pj.map((p) => p.nama).join(", ") : "PJ Tidak Spesifik"],
   ];
   if (acara.tipe_acara === "job_external") info.push(["Nama Client", acara.nama_klien || "-"]);
-  info.push(["Kecukupan performer", teksKecukupan(acara.kecukupan ?? {}) ?? "Tidak ada jasa yang perlu performer"]);
+  info.push(["Kecukupan performer", teksKecukupan(acara.kecukupan ?? {}) ?? "Tidak ada layanan yang perlu performer"]);
   if (acara.is_privat) info.push(["Catatan", "Nama disembunyikan di jadwal publik"]);
   if (acara.status === "dibatalkan") {
     const waktu = formatWaktuBatal(acara.cancelled_at);
@@ -150,7 +151,7 @@ export function hariEvent(acara) {
     judul: `Hari ${selisihHari(acara.tanggal_mulai, tanggal) + 1} · ${formatTanggal(tanggal)}`,
     baris: daftar.map((r) => [
       `${formatJam(r.jam_mulai)}–${formatJam(r.jam_selesai)}`,
-      r.jasa ? `${r.jasa.nama} (${JENIS_JASA[r.jasa.tipe_jasa] ?? r.jasa.tipe_jasa}${r.jasa.is_aktif ? "" : ", nonaktif"})` : "Tanpa jasa",
+      r.jasa ? `${r.jasa.nama} (${JENIS_JASA[r.jasa.tipe_jasa] ?? r.jasa.tipe_jasa}${r.jasa.is_aktif ? "" : ", nonaktif"})` : "Tanpa layanan",
       teksPerformer(r),
       r.jasa && !r.is_tidak_spesifik
         ? teksKecukupan({ terisi: Math.min(r.acara_performer.length, r.jasa.min_performer), dibutuhkan: r.jasa.min_performer })

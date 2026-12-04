@@ -26,7 +26,7 @@ import { daftarTanggal, formatJam, formatTanggal, hariIni, NAMA_TIPE, selisihHar
  * props.onTutup     = dipanggil saat Batal, Esc, atau klik di luar jendela
  */
 
-const LANGKAH = ["Jenis Acara", "Info", "Hari & Jasa", "Performer"];
+const LANGKAH = ["Jenis Acara", "Info", "Hari & Layanan", "Performer"];
 const MAKS_HARI = 7; // event paling lama 7 hari (backend memeriksa ulang)
 
 const INPUT =
@@ -485,14 +485,14 @@ export default function EventWizard(props) {
               </div>
             </Show>
 
-            {/* ===== Langkah 3: Hari & Jasa ===== */}
+            {/* ===== Langkah 3: Hari & Layanan ===== */}
             <Show when={langkah() === 3}>
               <p className="text-sm text-[#685856]">
-                Satu hari boleh berisi beberapa jasa, masing-masing dengan jamnya. Baris tanpa jasa dicatat sebagai hari tanpa jasa.
+                Satu hari boleh berisi beberapa layanan, masing-masing dengan jamnya. Baris tanpa layanan dicatat sebagai hari tanpa layanan.
               </p>
               <Show when={jasaAktif.error}>
                 <p role="alert" className="mt-3 text-sm text-red-800">
-                  Daftar jasa belum bisa dimuat.{" "}
+                  Daftar layanan belum bisa dimuat.{" "}
                   <button type="button" onClick={muatJasa} className="min-h-11 cursor-pointer px-1 font-semibold underline">
                     Coba lagi
                   </button>
@@ -523,7 +523,7 @@ export default function EventWizard(props) {
                         </For>
                       </div>
                       <button type="button" onClick={() => tambahBaris(tanggal)} className={`mt-2 ${TOMBOL_KECIL}`}>
-                        <Icon icon={faPlus} class="text-xs" /> Tambah jam & jasa
+                        <Icon icon={faPlus} class="text-xs" /> Tambah jam & layanan
                       </button>
                     </section>
                   )}
@@ -537,7 +537,7 @@ export default function EventWizard(props) {
                 when={barisPerluPerformer().length > 0}
                 fallback={
                   <p className="rounded-xl border border-[#f0dedf] p-6 text-center text-sm text-[#685856]">
-                    Tidak ada jasa yang perlu performer. Jasa bertanda Tidak Spesifik dan hari tanpa jasa tidak mencatat performer.
+                    Tidak ada layanan yang perlu performer. Layanan bertanda Tidak Spesifik dan hari tanpa layanan tidak mencatat performer.
                   </p>
                 }
               >
@@ -654,7 +654,7 @@ function PilihAnggota(props) {
                 />
                 <span className="flex-1 text-sm text-[#302929]">{a.nama}</span>
                 <Show when={a.menguasai}>
-                  <span className="text-xs font-semibold text-[#7a5d08]">Menguasai jasa ini</span>
+                  <span className="text-xs font-semibold text-[#7a5d08]">Menguasai layanan ini</span>
                 </Show>
                 <span className="text-xs text-[#685856]">{labelAnggota(a)}</span>
               </label>
@@ -723,9 +723,9 @@ function BarisJasa(props) {
               when={memilih()}
               fallback={
                 <p className="flex flex-wrap items-center gap-2 text-sm text-[#685856]">
-                  Tanpa jasa
+                  Tanpa layanan
                   <button type="button" onClick={() => setMemilih(true)} className={TOMBOL_KECIL}>
-                    <Icon icon={faPlus} class="text-xs" /> Pilih jasa
+                    <Icon icon={faPlus} class="text-xs" /> Pilih layanan
                   </button>
                 </p>
               }
@@ -734,8 +734,8 @@ function BarisJasa(props) {
                 <div className="flex gap-2">
                   <input
                     type="search"
-                    aria-label="Cari jasa"
-                    placeholder="Cari jasa: nama atau asal provinsi"
+                    aria-label="Cari layanan"
+                    placeholder="Cari layanan: nama atau asal provinsi"
                     value={cari()}
                     onInput={(e) => setCari(e.currentTarget.value)}
                     className={INPUT}
@@ -745,7 +745,7 @@ function BarisJasa(props) {
                   </button>
                 </div>
                 <ul className="mt-1 max-h-56 overflow-y-auto rounded-lg border border-[#ece2e0] bg-white">
-                  <For each={hasil()} fallback={<li className="px-3 py-2 text-sm text-[#685856]">Tidak ada jasa aktif yang cocok.</li>}>
+                  <For each={hasil()} fallback={<li className="px-3 py-2 text-sm text-[#685856]">Tidak ada layanan aktif yang cocok.</li>}>
                     {(j) => (
                       <li>
                         <button

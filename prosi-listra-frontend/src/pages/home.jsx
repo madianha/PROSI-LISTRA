@@ -88,7 +88,7 @@ function Pembuka() {
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <A href="/jasa" class={TOMBOL_UTAMA}>
-            Lihat Jasa
+            Lihat Layanan
           </A>
           <A
             href="/jadwal"
@@ -193,17 +193,17 @@ export default function Home() {
       </section>
 
       <section className="px-5 py-14 sm:px-8">
-        <JudulBagian judul="Jasa Pilihan" keterangan="Satu rentang harga per jasa; rinciannya dibahas lewat WhatsApp." />
+        <JudulBagian judul="Layanan Pilihan" keterangan="Satu rentang harga per layanan; rinciannya dibahas lewat WhatsApp." />
         {/* Switch = hanya satu keadaan yang tampil; error dicek dulu karena membaca jasa() yang gagal melempar error */}
         <Switch>
           <Match when={jasa.loading}>
-            <Pesan>Memuat jasa...</Pesan>
+            <Pesan>Memuat layanan...</Pesan>
           </Match>
           <Match when={jasa.error}>
-            <PesanGagal onCobaLagi={muatUlangJasa}>Jasa belum bisa dimuat.</PesanGagal>
+            <PesanGagal onCobaLagi={muatUlangJasa}>Layanan belum bisa dimuat.</PesanGagal>
           </Match>
           <Match when={jasa()?.length === 0}>
-            <Pesan>Belum ada jasa.</Pesan>
+            <Pesan>Belum ada layanan.</Pesan>
           </Match>
           <Match when={jasa()}>
             <div className="mx-auto mt-8 grid max-w-[1110px] gap-5 md:grid-cols-3">
@@ -213,7 +213,7 @@ export default function Home() {
         </Switch>
         <div className="mt-8 text-center">
           <A href="/jasa" class={TOMBOL_KEDUA}>
-            Lihat Semua Jasa
+            Lihat Semua Layanan
           </A>
         </div>
       </section>

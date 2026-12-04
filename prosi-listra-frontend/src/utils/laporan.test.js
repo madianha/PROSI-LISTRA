@@ -74,15 +74,15 @@ describe("rentang waktu", () => {
   });
 
   it("nama file PDF", () => {
-    expect(namaFilePdf("jasa", { dari: "2026-10-30", sampai: "2026-11-28" })).toBe("listra-jasa-2026-10-30_2026-11-28.pdf");
-    expect(namaFilePdf("jasa", {})).toBe("listra-jasa-semua.pdf");
+    expect(namaFilePdf("jasa", { dari: "2026-10-30", sampai: "2026-11-28" })).toBe("listra-layanan-2026-10-30_2026-11-28.pdf");
+    expect(namaFilePdf("jasa", {})).toBe("listra-layanan-semua.pdf");
     expect(namaFilePdfEvent(7)).toBe("listra-event-7.pdf");
   });
 });
 
 describe("tabel (sama untuk layar dan PDF)", () => {
-  it("Jasa: judul kolom, nonaktif ditandai, jenis dalam kata", () => {
-    expect(KOLOM_JASA.map((k) => k.judul)).toEqual(["Jasa", "Jenis", "Dipentaskan", "Anggota tampil", "Anggota menguasai", "Min. performer"]);
+  it("Layanan: judul kolom, nonaktif ditandai, jenis dalam kata", () => {
+    expect(KOLOM_JASA.map((k) => k.judul)).toEqual(["Layanan", "Jenis", "Dipentaskan", "Anggota tampil", "Anggota menguasai", "Min. performer"]);
     const jasa = { id_jasa: 13, nama: "Tari Lenggang", tipe_jasa: "tari", is_aktif: false, dipentaskan: 1, anggota_tampil: 2, penguasa: 0, min_performer: 3 };
     expect(isiTabel(KOLOM_JASA, [jasa])).toEqual([["Tari Lenggang (nonaktif)", "Tari", "1", "2", "0", "3"]]);
   });
@@ -100,8 +100,8 @@ describe("tabel (sama untuk layar dan PDF)", () => {
     expect(isiTabel(KOLOM_ANGGOTA, [a])).toEqual([["LISTRA", "-", "Kepengurusan", "0", "0", "Nonaktif"]]);
   });
 
-  it("Rekap event: jasa unik, tanpa jasa, kecukupan, dibatalkan, event tanpa hari", () => {
-    expect(KOLOM_REKAP.map((k) => k.judul)).toEqual(["Tanggal", "Event", "Jenis", "Klien", "Jasa", "Performer", "Status"]);
+  it("Rekap event: layanan unik, tanpa layanan, kecukupan, dibatalkan, event tanpa hari", () => {
+    expect(KOLOM_REKAP.map((k) => k.judul)).toEqual(["Tanggal", "Event", "Jenis", "Klien", "Layanan", "Performer", "Status"]);
     const [aktif, batal, kosong, tanpaHari] = isiTabel(KOLOM_REKAP, [
       acara({ acara_jasa: [baris(), baris({ id_acara_jasa: 2, tanggal: "2026-12-13" })] }),
       acara({ status: "dibatalkan" }),
@@ -118,8 +118,8 @@ describe("tabel (sama untuk layar dan PDF)", () => {
       "Aktif",
     ]);
     expect([batal[5], batal[6]]).toEqual(["-", "Dibatalkan"]);
-    expect([kosong[2], kosong[3], kosong[4]]).toEqual(["Acara LISTRA", "-", "Tanpa jasa"]);
-    expect([tanpaHari[0], tanpaHari[4], tanpaHari[5]]).toEqual(["-", "Tanpa jasa", "-"]);
+    expect([kosong[2], kosong[3], kosong[4]]).toEqual(["Acara LISTRA", "-", "Tanpa layanan"]);
+    expect([tanpaHari[0], tanpaHari[4], tanpaHari[5]]).toEqual(["-", "Tanpa layanan", "-"]);
   });
 
   it("Rekap: kolom Event membuka Detail Event (tautan ditandai di definisi kolom, bukan lewat teks judul)", () => {
@@ -162,7 +162,7 @@ describe("isi PDF per event", () => {
       ["16.00–18.00", "Tari Jaipong (Tari)", "Tidak spesifik: performer tidak dicatat.", "-"],
       ["19.00–21.00", "Tari Jaipong (Tari, nonaktif)", "Belum ada performer.", "0 / 4 · kurang 4"],
     ]);
-    expect(hari[1].baris).toEqual([["09.00–10.00", "Tanpa jasa", "-", "-"]]);
+    expect(hari[1].baris).toEqual([["09.00–10.00", "Tanpa layanan", "-", "-"]]);
   });
 
   it("info event: PJ, Nama Client hanya Job External, kecukupan, batal, privat", () => {
@@ -191,7 +191,7 @@ describe("isi PDF per event", () => {
     );
     expect(lain["Penanggung Jawab"]).toBe("PJ Tidak Spesifik");
     expect(lain["Nama Client"]).toBeUndefined();
-    expect(lain["Kecukupan performer"]).toBe("Tidak ada jasa yang perlu performer");
+    expect(lain["Kecukupan performer"]).toBe("Tidak ada layanan yang perlu performer");
     expect(lain.Status).toBe("Dibatalkan");
     expect(lain.Alasan).toBe("Hujan deras");
 
