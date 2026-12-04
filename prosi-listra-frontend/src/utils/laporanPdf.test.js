@@ -76,11 +76,7 @@ describe("PDF per section", () => {
 
     expect(jsPDF).toHaveBeenCalledWith(expect.objectContaining({ orientation: "landscape", format: "a4" }));
     const [, opsi] = autoTable.mock.calls[0];
-<<<<<<< HEAD
-    expect(opsi.head).toEqual([["Layanan", "Jenis", "Dipentaskan", "Anggota tampil", "Anggota menguasai", "Min. performer"]]);
-=======
-    expect(opsi.head).toEqual([["Jasa", "Jenis", "Dipentaskan", "Anggota menguasai", "Min. performer"]]);
->>>>>>> 668ef60c99d5ee52f55089f301e45ddee43cb5db
+    expect(opsi.head).toEqual([["Layanan", "Jenis", "Dipentaskan", "Anggota menguasai", "Min. performer"]]);
     expect(opsi.body).toEqual(isiTabel(KOLOM_JASA, dashboard.jasa));
     expect(opsi.headStyles.fillColor).toEqual([57, 0, 10]);
     expect(semuaTeks()).toContain("Layanan");

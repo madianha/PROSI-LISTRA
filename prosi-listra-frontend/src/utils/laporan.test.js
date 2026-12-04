@@ -81,17 +81,10 @@ describe("rentang waktu", () => {
 });
 
 describe("tabel (sama untuk layar dan PDF)", () => {
-<<<<<<< HEAD
   it("Layanan: judul kolom, nonaktif ditandai, jenis dalam kata", () => {
-    expect(KOLOM_JASA.map((k) => k.judul)).toEqual(["Layanan", "Jenis", "Dipentaskan", "Anggota tampil", "Anggota menguasai", "Min. performer"]);
-    const jasa = { id_jasa: 13, nama: "Tari Lenggang", tipe_jasa: "tari", is_aktif: false, dipentaskan: 1, anggota_tampil: 2, penguasa: 0, min_performer: 3 };
-    expect(isiTabel(KOLOM_JASA, [jasa])).toEqual([["Tari Lenggang (nonaktif)", "Tari", "1", "2", "0", "3"]]);
-=======
-  it("Jasa: judul kolom, nonaktif ditandai, jenis dalam kata", () => {
-    expect(KOLOM_JASA.map((k) => k.judul)).toEqual(["Jasa", "Jenis", "Dipentaskan", "Anggota menguasai", "Min. performer"]);
+    expect(KOLOM_JASA.map((k) => k.judul)).toEqual(["Layanan", "Jenis", "Dipentaskan", "Anggota menguasai", "Min. performer"]);
     const jasa = { id_jasa: 13, nama: "Tari Lenggang", tipe_jasa: "tari", is_aktif: false, dipentaskan: 1, penguasa: 0, min_performer: 3 };
     expect(isiTabel(KOLOM_JASA, [jasa])).toEqual([["Tari Lenggang (nonaktif)", "Tari", "1", "0", "3"]]);
->>>>>>> 668ef60c99d5ee52f55089f301e45ddee43cb5db
   });
 
   it("Anggota menguasai di bawah Min. performer ditandai kurang (merah di layar dan PDF)", () => {
@@ -107,12 +100,8 @@ describe("tabel (sama untuk layar dan PDF)", () => {
     expect(isiTabel(KOLOM_ANGGOTA, [a])).toEqual([["LISTRA", "-", "Kepengurusan", "Nonaktif"]]);
   });
 
-<<<<<<< HEAD
-  it("Rekap event: layanan unik, tanpa layanan, kecukupan, dibatalkan, event tanpa hari", () => {
-    expect(KOLOM_REKAP.map((k) => k.judul)).toEqual(["Tanggal", "Event", "Jenis", "Klien", "Layanan", "Performer", "Status"]);
-=======
   it("Rekap event: baris SQL jadi teks; kecukupan, dibatalkan, event tanpa hari", () => {
-    expect(KOLOM_REKAP.map((k) => k.judul)).toEqual(["Tanggal", "Event", "Jenis", "Klien", "Jasa", "Performer", "Status"]);
+    expect(KOLOM_REKAP.map((k) => k.judul)).toEqual(["Tanggal", "Event", "Jenis", "Klien", "Layanan", "Performer", "Status"]);
     // baris dari SQL_REKAP_EVENT (backend): jasa dan kecukupan performer sudah dihitung
     const rekap = (ubah = {}) => ({
       id_acara: 5,
@@ -127,12 +116,11 @@ describe("tabel (sama untuk layar dan PDF)", () => {
       performer_dibutuhkan: 5,
       ...ubah,
     });
->>>>>>> 668ef60c99d5ee52f55089f301e45ddee43cb5db
     const [aktif, batal, kosong, tanpaHari] = isiTabel(KOLOM_REKAP, [
       rekap(),
       rekap({ status: "dibatalkan" }),
-      rekap({ tipe_acara: "listra", nama_klien: null, jasa: "Tanpa jasa", performer_terisi: 0, performer_dibutuhkan: 0 }),
-      rekap({ tanggal_mulai: null, tanggal_selesai: null, jasa: "Tanpa jasa", performer_terisi: 0, performer_dibutuhkan: 0 }),
+      rekap({ tipe_acara: "listra", nama_klien: null, jasa: "Tanpa layanan", performer_terisi: 0, performer_dibutuhkan: 0 }),
+      rekap({ tanggal_mulai: null, tanggal_selesai: null, jasa: "Tanpa layanan", performer_terisi: 0, performer_dibutuhkan: 0 }),
     ]);
     expect(aktif).toEqual([
       "12–13 Des 2026",

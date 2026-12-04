@@ -55,15 +55,6 @@ export const LABEL_PERAN = {
 
 const JENIS_JASA = { tari: "Tari", musik: "Musik" };
 
-<<<<<<< HEAD
-/** Nama layanan unik di sebuah event, dipisah koma; "Tanpa layanan" bila tidak ada. */
-function daftarJasa(acara) {
-  const nama = [...new Set(acara.acara_jasa.filter((r) => r.jasa).map((r) => r.jasa.nama))];
-  return nama.length ? nama.join(", ") : "Tanpa layanan";
-}
-
-=======
->>>>>>> 668ef60c99d5ee52f55089f301e45ddee43cb5db
 // Kolom tabel: { judul, isi(baris) -> teks }, ditambah bila perlu:
 // kurang(baris) -> true = angka merah tebal (layar dan PDF);
 // tautan(baris) -> alamat = isi sel jadi link (hanya di layar; PDF tetap teks).
@@ -91,18 +82,13 @@ export const KOLOM_REKAP = [
   { judul: "Event", isi: (a) => a.nama_acara, tautan: (a) => `/internal/kalender/${a.id_acara}` },
   { judul: "Jenis", isi: (a) => NAMA_TIPE[a.tipe_acara] ?? a.tipe_acara },
   { judul: "Klien", isi: (a) => a.nama_klien || "-" },
-<<<<<<< HEAD
-  { judul: "Layanan", isi: daftarJasa },
-  { judul: "Performer", isi: (a) => (a.status === "dibatalkan" ? "-" : teksKecukupan(a.kecukupan ?? {}) ?? "-") },
-=======
   // jasa & kecukupan performer sudah dihitung di SQL (backend: SQL_REKAP_EVENT)
-  { judul: "Jasa", isi: (a) => a.jasa },
+  { judul: "Layanan", isi: (a) => a.jasa },
   {
     judul: "Performer",
     isi: (a) =>
       a.status === "dibatalkan" ? "-" : teksKecukupan({ terisi: a.performer_terisi, dibutuhkan: a.performer_dibutuhkan }) ?? "-",
   },
->>>>>>> 668ef60c99d5ee52f55089f301e45ddee43cb5db
   { judul: "Status", isi: (a) => (a.status === "dibatalkan" ? "Dibatalkan" : "Aktif") },
 ];
 
