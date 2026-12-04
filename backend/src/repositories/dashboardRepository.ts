@@ -268,7 +268,7 @@ SELECT
   a.status,
   to_char(MIN(aj.tanggal), 'YYYY-MM-DD')                         AS tanggal_mulai,
   to_char(MAX(aj.tanggal), 'YYYY-MM-DD')                         AS tanggal_selesai,
-  COALESCE(string_agg(DISTINCT j.nama, ', ' ORDER BY j.nama), 'Tanpa jasa') AS jasa,
+  COALESCE(string_agg(DISTINCT j.nama, ', ' ORDER BY j.nama), 'Tanpa layanan') AS jasa,
   COALESCE(SUM(j.min_performer) FILTER (WHERE NOT aj.is_tidak_spesifik), 0)::int AS performer_dibutuhkan,
   COALESCE(SUM(LEAST(
     j.min_performer,

@@ -39,7 +39,7 @@ const rekap = {
   status: "aktif",
   tanggal_mulai: "2026-11-15",
   tanggal_selesai: "2026-11-17",
-  jasa: "Tanpa jasa",
+  jasa: "Tanpa layanan",
   performer_terisi: 7,
   performer_dibutuhkan: 11,
 };
